@@ -49,6 +49,27 @@ footer{text-align:center;border-top:1px solid var(--line);padding:14px 0;color:#
 .receiver .panel{display:none}.receiver .stage{height:clamp(440px,78svh,850px)}
 @media(max-width:790px){.shell{padding:15px 12px}main{grid-template-columns:1fr;gap:16px;padding:16px 0}.stage{height:clamp(350px,57svh,560px)}.panel{padding:22px}.stage-top{top:20px;left:20px}.stage-bottom{bottom:20px}.brand{font-size:18px}.quiet{font-size:11px;padding:9px 10px}header>.eyebrow{display:none}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* Imperial stage: architectural frame, warm light and quiet ornament. */
+body{background-image:radial-gradient(ellipse at 30% 35%,#55291f 0,#271416 48%,#100b0d 86%)}
+.stage{background:radial-gradient(ellipse at 50% 39%,#a36a373b,transparent 61%),linear-gradient(145deg,#291519,#130d10);border-color:#c49b5c48;box-shadow:inset 0 0 80px #0004,0 20px 80px #0003}
+.stage:before{inset:12px;border:1px solid #b88c4c55;border-radius:12px;background:none}
+.stage-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;color:#b98d51;opacity:.38;z-index:-1}
+.stage-glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,#e3ac5c2b,transparent 61%);opacity:.24;transition:opacity 1s;z-index:-1}
+.stage.is-open .stage-glow{opacity:1}
+.stage-top{display:flex;flex-direction:column;gap:5px}
+.stage-top strong{font:500 16px var(--serif);color:#f0d4a4;letter-spacing:.02em;text-transform:none}
+.sound{position:absolute;right:25px;top:24px;display:flex;align-items:center;gap:7px;border:1px solid #caa26c44;background:#211418df;color:#edcea2;border-radius:30px;padding:9px 12px;font-size:11px;min-height:36px}
+.sound:hover,#hint:hover{background:#4a2e24}
+.sound svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sound[aria-pressed="false"]{color:#bca99b}
+.sound .mute-line{display:none}.sound[aria-pressed="false"] .mute-line{display:block}.sound[aria-pressed="false"] .sound-wave{display:none}
+#hint{min-height:42px;padding:10px 19px;border-color:#d6af6c70;box-shadow:0 5px 22px #0003}
+.stage.is-open #hint{border-color:#d6af6c35}
+.panel{background:linear-gradient(150deg,#382325,#211417);border-color:#caa16a36}
+.stage-note{position:absolute;left:28px;bottom:30px;color:#b99b75;font-size:10px;pointer-events:none}
+.receiver .stage-note{display:none}
+@media(max-width:790px){.sound{top:18px;right:18px;padding:8px 10px}.stage-top strong{font-size:13px}.stage-note{display:none}.stage-top{top:18px;left:19px}}
 </style>
 </head>
 <body>
@@ -56,9 +77,19 @@ footer{text-align:center;border-top:1px solid var(--line);padding:14px 0;color:#
 <header><div class="brand"><span class="seal" aria-hidden="true">旨</span> Chiếu chỉ</div><span class="eyebrow">Một lời gửi trao · Một chiếu truyền đi</span><button class="quiet" type="button" id="mode">Xem như người nhận</button></header>
 <main>
 <section class="stage" aria-label="Mô hình chiếu chỉ 3D">
+<svg class="stage-art" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><pattern id="lattice" width="46" height="46" patternUnits="userSpaceOnUse"><path d="M23 0 46 23 23 46 0 23Z M23 8 38 23 23 38 8 23Z" fill="none" stroke="currentColor" stroke-width=".65"/></pattern><radialGradient id="fade"><stop offset="0" stop-color="white" stop-opacity="0"/><stop offset=".62" stop-color="white" stop-opacity=".1"/><stop offset="1" stop-color="white" stop-opacity=".7"/></radialGradient><mask id="latticeFade"><rect width="800" height="800" fill="url(#fade)"/></mask></defs>
+<rect width="800" height="800" fill="url(#lattice)" mask="url(#latticeFade)"/>
+<g fill="none" stroke="currentColor"><circle cx="400" cy="400" r="278" stroke-opacity=".3"/><circle cx="400" cy="400" r="286" stroke-dasharray="2 12" stroke-opacity=".5"/><circle cx="400" cy="400" r="325" stroke-opacity=".18"/>
+<path d="M40 145V40H145M50 116V50H116M655 40H760V145M684 50H750V116M40 655V760H145M50 684V750H116M655 760H760V655M684 750H750V684" stroke-width="2"/>
+<path d="M110 210q35-32 70 0t70 0m-155 8q50 30 100 0m355 364q35-32 70 0t70 0m-155 8q50 30 100 0" stroke-opacity=".65"/>
+</g></svg>
+<div class="stage-glow"></div>
 <div id="scene"></div>
 <div id="fallback" hidden></div>
-<div class="stage-top eyebrow">Ngự chiếu</div>
+<div class="stage-top eyebrow"><span>Ngự chiếu</span><strong id="ceremony">Chờ khai chỉ</strong></div>
+<button class="sound" id="sound" type="button" aria-label="Âm thanh nghi lễ" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="sound-wave" d="M15 9q3 3 0 6m3-9q6 6 0 12"/><path class="mute-line" d="m16 9 5 6m0-6-5 6"/></svg><span id="sound-label">Âm thanh</span></button>
+<div class="stage-note">Chạm để mở · Chạm lại để thu chiếu</div>
 <div class="stage-bottom"><button id="hint" type="button" disabled>Chạm vào chiếu để khai chỉ</button></div>
 </section>
 <section class="panel" aria-labelledby="heading">
@@ -100,6 +131,53 @@ Khâm thử!</textarea>
 <script type="module">
 const message=document.querySelector('#message'),count=document.querySelector('#count'),toggle=document.querySelector('#toggle'),status=document.querySelector('#status'),hint=document.querySelector('#hint'),fallback=document.querySelector('#fallback');
 const stage=document.querySelector('#scene');
+const stageFrame=stage.closest('.stage'),ceremony=document.querySelector('#ceremony');
+const soundButton=document.querySelector('#sound'),soundLabel=document.querySelector('#sound-label');
+let soundEnabled=true,audio=null,audioMaster=null,lastGong=-Infinity;
+try{soundEnabled=localStorage.getItem('imperial-scroll-sound')!=='off';}catch{}
+function syncSound(){
+ soundButton.setAttribute('aria-pressed',String(soundEnabled));
+ soundLabel.textContent=soundEnabled?'Âm thanh':'Đã tắt tiếng';
+ if(audioMaster&&audio){audioMaster.gain.setTargetAtTime(soundEnabled?.55:0,audio.currentTime,.04);}
+}
+soundButton.addEventListener('click',()=>{
+ soundEnabled=!soundEnabled;syncSound();
+ try{localStorage.setItem('imperial-scroll-sound',soundEnabled?'on':'off');}catch{}
+});
+syncSound();
+// Original synthesized bronze gong. No recordings or external audio files required.
+async function gong(){
+ if(!soundEnabled)return;
+ try{
+  const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
+  if(!audio||audio.state==='closed'){
+   audio=new Audio();audioMaster=audio.createGain();audioMaster.gain.value=.55;
+   const limiter=audio.createDynamicsCompressor();limiter.threshold.value=-15;limiter.ratio.value=5;
+   audioMaster.connect(limiter);limiter.connect(audio.destination);
+  }
+  if(audio.state==='suspended')await audio.resume();
+  if(!soundEnabled||!opened||audio.state!=='running')return;
+  const now=audio.currentTime;if(now-lastGong<.45)return;lastGong=now;
+  const bus=audio.createGain();bus.gain.value=.85;bus.connect(audioMaster);
+  // Inharmonic resonances of a struck metal plate, with high modes decaying first.
+  const modes=[[98,.23,3.4],[153,.16,2.9],[211,.12,2.6],[284,.11,2.3],[391,.085,1.8],[557,.060,1.3],[741,.044,1.1],[1013,.027,.8],[1461,.018,.5],[2083,.012,.32]];
+  for(const [frequency,level,decay] of modes){
+   const osc=audio.createOscillator(),env=audio.createGain();
+   osc.type='sine';osc.frequency.setValueAtTime(frequency*1.012,now);osc.frequency.exponentialRampToValueAtTime(frequency,now+.35);
+   env.gain.setValueAtTime(.0001,now);env.gain.exponentialRampToValueAtTime(level,now+.025);env.gain.exponentialRampToValueAtTime(.0001,now+decay);
+   osc.connect(env);env.connect(bus);osc.start(now);osc.stop(now+decay+.04);
+   osc.onended=()=>{osc.disconnect();env.disconnect();};
+  }
+  const sample=audio.createBuffer(1,Math.floor(audio.sampleRate*.19),audio.sampleRate),data=sample.getChannelData(0);
+  for(let i=0;i<data.length;i++){data[i]=(Math.random()*2-1)*Math.exp(-i/(audio.sampleRate*.024));}
+  const strike=audio.createBufferSource(),filter=audio.createBiquadFilter(),attack=audio.createGain();
+  strike.buffer=sample;filter.type='bandpass';filter.frequency.value=780;filter.Q.value=.8;attack.gain.value=.25;
+  strike.connect(filter);filter.connect(attack);attack.connect(bus);strike.start(now);
+  strike.onended=()=>{strike.disconnect();filter.disconnect();attack.disconnect();};
+  // Disconnect the voice bus after its longest resonance ends.
+  setTimeout(()=>bus.disconnect(),3800);
+ }catch(error){console.debug('Ceremonial audio unavailable',error);}
+}
 const MAX=280,defaultText=message.value;
 const preset=document.querySelector('#preset'),mode=document.querySelector('#mode');
 preset.value=defaultText;
@@ -119,7 +197,13 @@ function matchPreset(){preset.value=Array.from(preset.options).some(o=>o.value==
 message.addEventListener('input',()=>{matchPreset();refresh();});
 preset.addEventListener('change',()=>{if(preset.value){message.value=preset.value;refresh();}else message.focus();});
 matchPreset();
-function flip(){opened=!opened;toggle.setAttribute('aria-pressed',String(opened));toggle.textContent=opened?'Thu chiếu · Cuộn lại':'Khai chỉ · Mở chiếu';hint.textContent=opened?'Chạm vào chiếu để cuộn lại':'Chạm vào chiếu để khai chỉ';setOpen(opened);}
+function flip(){
+ opened=!opened;toggle.setAttribute('aria-pressed',String(opened));hint.setAttribute('aria-pressed',String(opened));
+ toggle.textContent=opened?'Thu chiếu · Cuộn lại':'Khai chỉ · Mở chiếu';hint.textContent=opened?'Thu chiếu · Cuộn lại':'Khai chỉ · Mở chiếu';
+ stageFrame.classList.toggle('is-open',opened);ceremony.textContent=opened?'Chiếu đã ban':'Chờ khai chỉ';
+ if(opened)void gong();
+ setOpen(opened);
+}
 toggle.addEventListener('click',flip);hint.addEventListener('click',flip);
 document.querySelector('#share').addEventListener('click',async()=>{
  const url=new URL(location.href);url.hash=new URLSearchParams({text:content()}).toString();
@@ -143,15 +227,27 @@ scene.add(new THREE.HemisphereLight(0xffeacb,0x59423b,1.55));
 const key=new THREE.DirectionalLight(0xffedcf,2.7);key.position.set(-4,6,7);scene.add(key);
 const rim=new THREE.DirectionalLight(0xffc37d,2.3);rim.position.set(4,1,-5);scene.add(rim);
 const fill=new THREE.DirectionalLight(0xd7c6f5,.55);fill.position.set(4,-3,5);scene.add(fill);
+// Procedural studio reflections for the metal and lacquer, with no additional downloads.
+const envCanvas=document.createElement('canvas');envCanvas.width=512;envCanvas.height=256;
+const ec=envCanvas.getContext('2d');ec.fillStyle='#35241d';ec.fillRect(0,0,512,256);
+const sky=ec.createLinearGradient(0,0,0,256);sky.addColorStop(0,'#dfc8a6');sky.addColorStop(.48,'#624637');sky.addColorStop(1,'#20171b');ec.fillStyle=sky;ec.fillRect(0,0,512,256);
+for(const [x,y,w,h,color] of [[56,25,62,142,'#fff4d8'],[280,40,26,125,'#f1ba72'],[422,54,48,96,'#d0b6a1']]){ec.fillStyle=color;ec.fillRect(x,y,w,h);}
+const studio=new THREE.CanvasTexture(envCanvas);studio.colorSpace=THREE.SRGBColorSpace;studio.mapping=THREE.EquirectangularReflectionMapping;
+scene.environment=studio;
 const scroll=new THREE.Group();scene.add(scroll);
-const gold=new THREE.MeshStandardMaterial({color:0xd1a052,metalness:.48,roughness:.24});
-const darkGold=new THREE.MeshStandardMaterial({color:0x8e5d26,metalness:.44,roughness:.35});
-const wood=new THREE.MeshStandardMaterial({color:0x6f261f,metalness:.08,roughness:.28});
+// Soft contact silhouette behind the suspended scroll, updated as it unrolls.
+const shadowCanvas=document.createElement('canvas');shadowCanvas.width=256;shadowCanvas.height=256;
+const sc=shadowCanvas.getContext('2d'),sg=sc.createRadialGradient(128,128,24,128,128,126);
+sg.addColorStop(0,'rgba(0,0,0,.58)');sg.addColorStop(.5,'rgba(0,0,0,.35)');sg.addColorStop(1,'rgba(0,0,0,0)');sc.fillStyle=sg;sc.fillRect(0,0,256,256);
+const shadow=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(shadowCanvas),transparent:true,depthWrite:false}));shadow.position.set(.18,-.19,-1.15);scene.add(shadow);
+const gold=new THREE.MeshStandardMaterial({color:0xd1a052,metalness:.78,roughness:.29,envMapIntensity:.85});
+const darkGold=new THREE.MeshStandardMaterial({color:0x8e5d26,metalness:.68,roughness:.38,envMapIntensity:.7});
+const wood=new THREE.MeshStandardMaterial({color:0x6f261f,metalness:.1,roughness:.22,envMapIntensity:.65});
 const rollCanvas=document.createElement('canvas');rollCanvas.width=256;rollCanvas.height=256;
 const rc=rollCanvas.getContext('2d');rc.fillStyle='#dcb365';rc.fillRect(0,0,256,256);
 for(let i=0;i<256;i++){rc.fillStyle=i%19===0?'rgba(119,69,27,.20)':'rgba(255,240,186,.045)';rc.fillRect(i,0,1,256);}
 const rollTexture=new THREE.CanvasTexture(rollCanvas);rollTexture.colorSpace=THREE.SRGBColorSpace;
-const rolledMat=new THREE.MeshStandardMaterial({map:rollTexture,roughness:.84});
+const rolledMat=new THREE.MeshStandardMaterial({map:rollTexture,bumpMap:rollTexture,bumpScale:.025,roughness:.84});
 const W=4.16,H=5.25,MIN=.72;
 const paperCanvas=document.createElement('canvas');paperCanvas.width=1200;paperCanvas.height=1440;
 const ctx=paperCanvas.getContext('2d');
@@ -185,6 +281,15 @@ for(const y of [112,1328]){
 for(const [x,y] of [[94,89],[1106,89],[94,1351],[1106,1351]]){
  b.save();b.translate(x,y);b.strokeStyle='#a56d37';b.lineWidth=4;b.beginPath();b.moveTo(0,-19);b.lineTo(19,0);b.lineTo(0,19);b.lineTo(-19,0);b.closePath();b.stroke();b.restore();
 }
+// Fine silk-paper relief, independent of the printed lettering.
+const relief=document.createElement('canvas');relief.width=512;relief.height=512;
+const bc=relief.getContext('2d'),pixels=bc.createImageData(512,512);
+for(let y=0;y<512;y++)for(let x=0;x<512;x++){
+ const k=(y*512+x)*4,v=Math.round(128+20*Math.sin(x*1.65)+12*Math.sin(y*2.1)+(rand()-.5)*28);
+ pixels.data[k]=pixels.data[k+1]=pixels.data[k+2]=v;pixels.data[k+3]=255;
+}
+bc.putImageData(pixels,0,0);
+const bump=new THREE.CanvasTexture(relief);bump.wrapS=bump.wrapT=THREE.RepeatWrapping;bump.repeat.set(2,2);
 // Break long words safely and preserve user line breaks.
 function wrap(value,maxWidth){
  const lines=[];
@@ -206,8 +311,8 @@ function wrap(value,maxWidth){
 function paint(){
  ctx.drawImage(base,0,0);
  ctx.textAlign='center';ctx.textBaseline='middle';
- ctx.fillStyle='#8f3426';ctx.font='600 68px '+SERIF;ctx.fillText('CHIẾU CHỈ',600,175);
- ctx.strokeStyle='#a26b37';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(270,247);ctx.lineTo(930,247);ctx.stroke();
+ ctx.fillStyle='#8f3426';ctx.font='600 68px '+SERIF;ctx.fillText('CHIẾU CHỈ',600,225);
+ ctx.strokeStyle='#a26b37';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(270,294);ctx.lineTo(930,294);ctx.stroke();
  let size=88,lines=[];
  while(size>=22){ctx.font='500 '+size+'px '+SERIF;lines=wrap(content(),900);if(lines.length*size*1.52<=790||size===22)break;size=Math.max(22,size-4);}
  // Explicit blank lines can exceed the page even at the smallest size.
@@ -256,15 +361,15 @@ for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const a=j*(NX+1)+i,c=a+NX+1;indices.p
 geometry.setAttribute('position',new THREE.BufferAttribute(positions,3).setUsage(THREE.DynamicDrawUsage));
 geometry.setAttribute('uv',new THREE.BufferAttribute(uvs,2).setUsage(THREE.DynamicDrawUsage));
 geometry.setIndex(indices);
-const paper=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({map:texture,roughness:.96,side:THREE.DoubleSide,metalness:0}));paper.frustumCulled=false;scroll.add(paper);
+const paper=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({map:texture,bumpMap:bump,bumpScale:.017,roughness:.82,side:THREE.DoubleSide,metalness:0}));paper.frustumCulled=false;scroll.add(paper);
 let progress=0,target=0,raf=0,previous=0,dirty=true;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 function shape(p){
  const length=MIN+(H-MIN)*p,r=Math.sqrt(.225**2+(.48**2-.225**2)*(1-p));
- setRadius(bottom,r);bottom.group.position.y=-length;
+ setRadius(bottom,r);bottom.group.position.y=-length;shadow.scale.set(6.7,1.9+length,1);
  // Arc length divided by the average radius gives a natural changing angular velocity.
- bottom.group.rotation.x=-(length-MIN)/((.48+r)*.5);
- scroll.position.y=length/2;scroll.rotation.set(-.095+.04*p,-.25+.17*p,.065*(1-p)+.009);
+ bottom.group.rotation.x=(length-MIN)/((.48+r)*.5);
+ scroll.position.y=length/2;scroll.rotation.set(-.16+.10*p,-.32+.24*p,.075*(1-p)+.009);
  // The UV range grows as the paper unrolls: the printed text is revealed, not stretched.
  for(let j=0;j<=NY;j++){
   const t=j/NY,d=t*length;
@@ -282,7 +387,7 @@ function render(now){
  raf=0;
  const dt=previous?Math.min((now-previous)/1000,.05):1/60;previous=now;
  if(progress!==target){
-  const delta=target-progress,step=dt/1.5;
+  const delta=target-progress,step=dt/(target===1?1.95:1.4);
   progress=reduced.matches||Math.abs(delta)<=step?target:progress+Math.sign(delta)*step;
   const p=progress*progress*(3-2*progress);shape(p);dirty=true;
  }
@@ -295,7 +400,7 @@ if(document.fonts){Promise.all([document.fonts.load('600 68px '+SERIF,'CHIẾU C
 setOpen=value=>{target=value?1:0;requestRender();};
 function resize(){
  const {width,height}=stage.getBoundingClientRect();if(!width||!height)return;
- const aspect=width/height,v=Math.max(6.9,6.22/aspect);
+ const aspect=width/height,v=Math.max(7.1,6.4/aspect);
  camera.left=-v*aspect/2;camera.right=v*aspect/2;camera.top=v/2;camera.bottom=-v/2;camera.updateProjectionMatrix();
  renderer.setSize(width,height,false);requestRender();
 }
@@ -309,7 +414,7 @@ renderer.domElement.addEventListener('click',event=>{
 });
 shape(0);resize();toggle.disabled=false;hint.disabled=false;
 renderer.domElement.addEventListener('webglcontextlost',event=>{
- event.preventDefault();toggle.disabled=true;hint.disabled=true;status.textContent='Kết nối đồ họa bị gián đoạn. Hãy tải lại trang.';
+ event.preventDefault();toggle.disabled=true;hint.disabled=true;status.textContent='Kết nối đồ họa bị gián đoạn. Hãy tải lại trang.';ceremony.textContent='Hãy tải lại trang';
 });
 }catch(error){
  console.error('3D initialization failed',error);
