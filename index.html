@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#170c0b">
+<title>Chiếu Chỉ — Một lời, ngàn ý</title>
+<style>
+:root{color-scheme:dark;--gold:#e8bc72;--muted:#b9a59a;--ink:#f8e9d4;--line:#6b473744}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;font-family:system-ui,sans-serif;color:var(--ink);background:radial-gradient(ellipse at 65% 32%,#49301e 0,#241615 42%,#120b0c 78%);}
+button,textarea{font:inherit}
+button{cursor:pointer}
+button:focus-visible,textarea:focus-visible,canvas:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.shell{max-width:1280px;margin:auto;padding:28px clamp(18px,4vw,58px)}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:17px}
+.brand{display:flex;align-items:center;gap:12px;letter-spacing:.15em;font-family:Georgia,serif;font-size:20px}
+.seal{display:grid;place-items:center;color:#f4c77e;border:1px solid #cf965d;border-radius:5px;background:#742722;width:38px;height:38px;font-size:23px}
+.eyebrow{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 325px;gap:30px;align-items:center;min-height:calc(100svh - 155px)}
+.stage{min-width:0;position:relative;height:clamp(400px,70svh,760px);overflow:hidden;isolation:isolate;border-radius:20px}
+.stage:before{content:"";position:absolute;inset:6% 5%;z-index:-1;background:radial-gradient(ellipse,#d7a25819,transparent 68%)}
+#scene{position:absolute;inset:0}
+#scene canvas{width:100%;height:100%;display:block;touch-action:pan-y;cursor:pointer}
+.stage-top{position:absolute;top:15px;left:20px;pointer-events:none}
+.stage-bottom{position:absolute;bottom:12px;left:0;right:0;text-align:center;color:var(--muted);font-size:12px;pointer-events:none;letter-spacing:.04em}
+.panel{padding:26px;border:1px solid #c99d652b;border-radius:18px;background:#1d1311bd;box-shadow:0 20px 70px #0003}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(32px,4vw,43px);line-height:1.05;font-weight:400;color:#f2d29d;margin:14px 0}
+p{color:var(--muted);line-height:1.65;font-size:13px}
+label{display:block;font-size:13px;color:#e9d9c4;margin:24px 0 9px}
+textarea{width:100%;resize:vertical;min-height:122px;max-height:260px;padding:13px;border:1px solid #7c5c4666;background:#140e0d;border-radius:10px;color:var(--ink);line-height:1.6;font-size:14px}
+.counter{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin:6px 0 18px}
+.presets{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:20px}
+.presets button,.secondary{border:1px solid #ad81524d;color:#e2c6a2;background:transparent;border-radius:8px;padding:9px 11px;font-size:12px}
+.presets button:hover,.secondary:hover{background:#cda26417}
+.primary{width:100%;padding:14px;border:1px solid #f0d094;border-radius:9px;background:linear-gradient(120deg,#f4d8a0,#bd823b);color:#29180e;font-weight:700;box-shadow:0 7px 22px #c9943730}
+.primary:disabled{opacity:.5;cursor:wait}
+.secondary{width:100%;margin-top:9px;padding:12px}
+#status{min-height:18px;margin:12px 0 0;font-size:11px}
+#fallback{position:absolute;inset:15% 8%;display:grid;place-content:center;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;font-family:Georgia,serif;font-size:21px;color:#f2d29d}
+#fallback[hidden]{display:none}
+footer{text-align:center;border-top:1px solid var(--line);padding:14px 0;color:#9b8274;font-size:11px;letter-spacing:.1em}
+@media(max-width:790px){.shell{padding:18px 14px}main{grid-template-columns:1fr;gap:8px;padding-bottom:24px}.stage{height:clamp(330px,55svh,540px)}.panel{padding:21px}header .eyebrow{display:none}.stage-top{top:8px;left:10px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header><div class="brand"><span class="seal" aria-hidden="true">旨</span> CHIẾU CHỈ</div><span class="eyebrow">Imperial scroll · Interactive 3D</span></header>
+<main>
+<section class="stage" aria-label="Mô hình chiếu chỉ 3D">
+<div id="scene"></div>
+<div id="fallback" hidden></div>
+<div class="stage-top eyebrow">Ngự chiếu · 01</div>
+<div class="stage-bottom" id="hint">Chạm vào cuộn chiếu để mở</div>
+</section>
+<section class="panel" aria-labelledby="heading">
+<div class="eyebrow">Một lời, ngàn ý</div>
+<h1 id="heading">Hạ chỉ.</h1>
+<p>Viết một lời nhắn, ban một chiếu chỉ. Chạm vào cuộn giấy để hé mở điều bạn muốn nói.</p>
+<label for="message">Nội dung chiếu chỉ</label>
+<textarea id="message" maxlength="280" spellcheck="true" placeholder="Viết điều bạn muốn truyền đạt…">Phụng thiên thừa vận, hôm nay người nhận chiếu phải thật vui vẻ!</textarea>
+<div class="counter"><span>Tùy ý sáng tác</span><span id="count">0 / 280</span></div>
+<div class="presets" aria-label="Câu có sẵn">
+<button type="button" data-text="Phụng thiên thừa vận, ban cho khanh một ngày bình an, vui vẻ và vạn sự như ý.">Chúc phúc</button>
+<button type="button" data-text="Nay trẫm ban chỉ: khanh phải đi ăn ngon, ngủ đủ và yêu thương bản thân nhiều hơn!">Vui vẻ</button>
+<button type="button" data-text="Truyền chỉ: người nhận chiếu này được đặc quyền nhớ đến ta bất cứ lúc nào.">Thả thính</button>
+</div>
+<button class="primary" id="toggle" type="button" aria-pressed="false" disabled>Mở chiếu chỉ</button>
+<button class="secondary" id="share" type="button">Sao chép link chiếu chỉ</button>
+<p id="status" role="status" aria-live="polite"></p>
+</section>
+</main>
+<footer>JUST4FUN · CHIẾU CHỈ 3D</footer>
+</div>
+<script type="module">
+const message=document.querySelector('#message'),count=document.querySelector('#count'),toggle=document.querySelector('#toggle'),status=document.querySelector('#status'),hint=document.querySelector('#hint'),fallback=document.querySelector('#fallback');
+const stage=document.querySelector('#scene');
+const MAX=280, defaultText='Phụng thiên thừa vận, hôm nay người nhận chiếu phải thật vui vẻ!';
+const params=new URLSearchParams(location.hash.slice(1));
+if(params.has('text')) message.value=params.get('text').slice(0,MAX);
+let redraw=()=>{}, setOpen=()=>{}, opened=false;
+const content=()=>message.value.trim()||defaultText;
+function refresh(){count.textContent=message.value.length+' / '+MAX;redraw();}
+message.addEventListener('input',refresh);
+document.querySelectorAll('[data-text]').forEach(b=>b.addEventListener('click',()=>{message.value=b.dataset.text;refresh();}));
+function flip(){opened=!opened;toggle.setAttribute('aria-pressed',String(opened));toggle.textContent=opened?'Cuộn chiếu lại':'Mở chiếu chỉ';hint.textContent=opened?'Chạm vào chiếu để cuộn lại':'Chạm vào cuộn chiếu để mở';setOpen(opened);}
+toggle.addEventListener('click',flip);
+document.querySelector('#share').addEventListener('click',async()=>{
+ const url=new URL(location.href);url.hash=new URLSearchParams({text:content()}).toString();
+ try{await navigator.clipboard.writeText(url.href);status.textContent='Đã sao chép link. Người nhận có thể mở chiếu của bạn.';}
+ catch{window.prompt('Sao chép đường dẫn chiếu chỉ:',url.href);}
+});
+refresh();
+try{
+const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js');
+const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.28;
+stage.appendChild(renderer.domElement);
+renderer.domElement.setAttribute('aria-hidden','true');
+const scene=new THREE.Scene();
+const camera=new THREE.OrthographicCamera(-4,4,4,-4,.1,50);
+camera.position.set(0,0,12);camera.lookAt(0,0,0);
+scene.add(new THREE.HemisphereLight(0xffeacb,0x543b34,2.1));
+const key=new THREE.DirectionalLight(0xffe1b1,3.1);key.position.set(-4,6,7);scene.add(key);
+const rim=new THREE.DirectionalLight(0xffbf70,1.65);rim.position.set(4,1,-5);scene.add(rim);
+const fill=new THREE.DirectionalLight(0xd7c6f5,.55);fill.position.set(4,-3,5);scene.add(fill);
+const scroll=new THREE.Group();scene.add(scroll);
+const gold=new THREE.MeshStandardMaterial({color:0xc69343,metalness:.76,roughness:.28});
+const darkGold=new THREE.MeshStandardMaterial({color:0x70502b,metalness:.65,roughness:.38});
+const wood=new THREE.MeshStandardMaterial({color:0x63221d,metalness:.12,roughness:.32});
+const rolledMat=new THREE.MeshStandardMaterial({color:0xdcb365,roughness:.84});
+const W=4.16,H=5.00,MIN=.42;
+const paperCanvas=document.createElement('canvas');paperCanvas.width=1200;paperCanvas.height=1440;
+const ctx=paperCanvas.getContext('2d');
+const texture=new THREE.CanvasTexture(paperCanvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+// Draw stable parchment fibers once; text is painted separately on top.
+const base=document.createElement('canvas');base.width=1200;base.height=1440;
+const b=base.getContext('2d');
+const gradient=b.createLinearGradient(0,0,1200,1440);
+gradient.addColorStop(0,'#e4b766');gradient.addColorStop(.28,'#f6e2ac');gradient.addColorStop(.68,'#e9c884');gradient.addColorStop(1,'#cb944c');b.fillStyle=gradient;b.fillRect(0,0,1200,1440);
+let seed=473;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+for(let i=0;i<32000;i++){b.fillStyle=rand()>.5?'rgba(88,53,17,.045)':'rgba(255,249,211,.10)';b.fillRect(rand()*1200,rand()*1440,1+rand()*5,1+rand()*2);}
+for(let x=0;x<1200;x+=8){b.strokeStyle='rgba(112,72,29,.035)';b.beginPath();b.moveTo(x,0);b.lineTo(x+8,1440);b.stroke();}
+b.strokeStyle='#925b32';b.lineWidth=5;b.strokeRect(52,47,1096,1346);b.lineWidth=2;b.strokeRect(70,65,1060,1310);
+for(const [x,y] of [[94,89],[1106,89],[94,1351],[1106,1351]]){
+ b.save();b.translate(x,y);b.strokeStyle='#a56d37';b.lineWidth=4;b.beginPath();b.moveTo(0,-19);b.lineTo(19,0);b.lineTo(0,19);b.lineTo(-19,0);b.closePath();b.stroke();b.restore();
+}
+// Break long words safely and preserve user line breaks.
+function wrap(value,maxWidth){
+ const lines=[];
+ for(const paragraph of value.split(/\r?\n/)){
+  let line='';
+  for(const word of paragraph.split(/\s+/)){
+   const candidate=line?line+' '+word:word;
+   if(ctx.measureText(candidate).width<=maxWidth){line=candidate;continue;}
+   if(line){lines.push(line);line='';}
+   for(const char of Array.from(word)){
+    if(line&&ctx.measureText(line+char).width>maxWidth){lines.push(line);line='';}
+    line+=char;
+   }
+  }
+  lines.push(line);
+ }
+ return lines;
+}
+function paint(){
+ ctx.drawImage(base,0,0);
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.fillStyle='#8f3426';ctx.font='bold 74px Georgia, serif';ctx.fillText('CHIẾU CHỈ',600,175);
+ ctx.strokeStyle='#a26b37';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(270,247);ctx.lineTo(930,247);ctx.stroke();
+ let size=82,lines=[];
+ while(size>=22){ctx.font=size+'px Georgia, "Times New Roman", serif';lines=wrap(content(),900);if(lines.length*size*1.35<=790||size===22)break;size=Math.max(22,size-4);}
+ // Explicit blank lines can exceed the page even at the smallest size.
+ const step=Math.min(size*1.35,790/Math.max(lines.length,1));
+ if(step<size){size=Math.max(2,step*.8);ctx.font=size+'px Georgia, serif';}
+ ctx.fillStyle='#54251b';let y=690-(lines.length-1)*step/2;
+ for(const line of lines){ctx.fillText(line,600,y,900);y+=step;}
+ ctx.save();ctx.translate(600,1230);ctx.rotate(-.075);ctx.fillStyle='#9d3028';ctx.fillRect(-76,-76,152,152);ctx.strokeStyle='#ecc88e';ctx.lineWidth=5;ctx.strokeRect(-64,-64,128,128);ctx.fillStyle='#f2d19a';ctx.font='bold 72px serif';ctx.fillText('旨',0,4);ctx.restore();
+ texture.needsUpdate=true;
+}
+redraw=paint;paint();
+function cylinder(radius,length,material){const mesh=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,length,48),material);mesh.rotation.z=Math.PI/2;return mesh;}
+function roller(){
+ const group=new THREE.Group();group.add(cylinder(.17,W+.36,wood));
+ const paperRoll=cylinder(1,W+.035,rolledMat);group.add(paperRoll);
+ for(const sign of [-1,1]){
+  const collar=cylinder(.235,.12,gold);collar.position.x=sign*(W/2+.105);group.add(collar);
+  const ring=cylinder(.26,.045,darkGold);ring.position.x=sign*(W/2+.18);group.add(ring);
+  const cap=new THREE.Mesh(new THREE.SphereGeometry(.225,32,24),gold);cap.scale.set(1.4,.82,.82);cap.position.x=sign*(W/2+.31);group.add(cap);
+  const tip=new THREE.Mesh(new THREE.SphereGeometry(.09,24,16),wood);tip.position.x=sign*(W/2+.56);group.add(tip);
+ }
+ scroll.add(group);return {group,paperRoll};
+}
+const top=roller(),bottom=roller();
+function setRadius(roller,r){roller.paperRoll.scale.set(r,1,r);}
+setRadius(top,.22);
+const NX=34,NY=48;
+const geometry=new THREE.BufferGeometry();
+const positions=new Float32Array((NX+1)*(NY+1)*3),uvs=new Float32Array((NX+1)*(NY+1)*2),indices=[];
+for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const a=j*(NX+1)+i,c=a+NX+1;indices.push(a,c,a+1,a+1,c,c+1);}
+geometry.setAttribute('position',new THREE.BufferAttribute(positions,3).setUsage(THREE.DynamicDrawUsage));
+geometry.setAttribute('uv',new THREE.BufferAttribute(uvs,2).setUsage(THREE.DynamicDrawUsage));
+geometry.setIndex(indices);
+const paper=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({map:texture,roughness:.96,side:THREE.DoubleSide,metalness:0}));paper.frustumCulled=false;scroll.add(paper);
+let progress=0,target=0,raf=0,previous=0,dirty=true;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+function shape(p){
+ const length=MIN+(H-MIN)*p,r=.35-.14*p;
+ setRadius(bottom,r);bottom.group.position.y=-length;bottom.group.rotation.x=-(length-MIN)/.26;
+ scroll.position.y=length/2;scroll.rotation.set(-.055,-.105+Math.sin(p*Math.PI)*.035,.018);
+ // The UV range grows as the paper unrolls: the printed text is revealed, not stretched.
+ for(let j=0;j<=NY;j++){
+  const t=j/NY,d=t*length;
+  for(let i=0;i<=NX;i++){
+   const u=i/NX,x=(u-.5)*W,k=j*(NX+1)+i;
+   positions[k*3]=x;positions[k*3+1]=-d;
+   positions[k*3+2]=.22+(r-.22)*t+.075*Math.sin(Math.PI*t)+.045*Math.pow(Math.abs(2*u-1),5)*Math.sin(Math.PI*t);
+   uvs[k*2]=u;uvs[k*2+1]=1-d/H;
+  }
+ }
+ geometry.attributes.position.needsUpdate=true;geometry.attributes.uv.needsUpdate=true;geometry.computeVertexNormals();
+}
+function render(now){
+ raf=0;
+ const dt=previous?Math.min((now-previous)/1000,.05):1/60;previous=now;
+ if(progress!==target){
+  const delta=target-progress,step=dt/1.5;
+  progress=reduced.matches||Math.abs(delta)<=step?target:progress+Math.sign(delta)*step;
+  const p=progress*progress*(3-2*progress);shape(p);dirty=true;
+ }
+ if(dirty){renderer.render(scene,camera);dirty=false;}
+ if(progress!==target)raf=requestAnimationFrame(render);else previous=0;
+}
+function requestRender(){dirty=true;if(!raf)raf=requestAnimationFrame(render);}
+redraw=()=>{paint();requestRender();};
+setOpen=value=>{target=value?1:0;requestRender();};
+function resize(){
+ const {width,height}=stage.getBoundingClientRect();if(!width||!height)return;
+ const aspect=width/height,v=Math.max(6.55,6.30/aspect);
+ camera.left=-v*aspect/2;camera.right=v*aspect/2;camera.top=v/2;camera.bottom=-v/2;camera.updateProjectionMatrix();
+ renderer.setSize(width,height,false);requestRender();
+}
+const observer=new ResizeObserver(resize);observer.observe(stage);
+const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();
+renderer.domElement.addEventListener('click',event=>{
+ const rect=renderer.domElement.getBoundingClientRect();
+ pointer.set((event.clientX-rect.left)/rect.width*2-1,-(event.clientY-rect.top)/rect.height*2+1);
+ ray.setFromCamera(pointer,camera);
+ if(ray.intersectObject(scroll,true).length)flip();
+});
+shape(0);resize();toggle.disabled=false;
+renderer.domElement.addEventListener('webglcontextlost',event=>{
+ event.preventDefault();toggle.disabled=true;status.textContent='Kết nối đồ họa bị gián đoạn. Hãy tải lại trang.';
+});
+}catch(error){
+ console.error('3D initialization failed',error);
+ stage.hidden=true;fallback.hidden=false;fallback.textContent='Không thể tải mô hình 3D. Hãy kiểm tra WebGL và kết nối mạng.';
+ toggle.disabled=false;hint.textContent='Chế độ văn bản dự phòng';
+ setOpen=value=>{fallback.textContent=value?content():'Chiếu chỉ đang cuộn';};
+ redraw=()=>{if(opened)fallback.textContent=content();};
+ status.textContent='Chế độ 3D chưa khả dụng.';
+}
+</script>
+</body>
+</html>
