@@ -182,6 +182,34 @@ const stage=document.querySelector('#scene');
 const stageFrame=stage.closest('.stage'),ceremony=document.querySelector('#ceremony');
 const soundButton=document.querySelector('#sound'),soundLabel=document.querySelector('#sound-label');
 let soundEnabled=true,audio=null,audioMaster=null,lastGong=-Infinity;
+// Optional licensed local sound effect; use the synthesized gong if unavailable.
+const recordedGong=new Audio();
+recordedGong.preload='auto';
+recordedGong.loop=false;
+recordedGong.volume=.8;
+let recordedAvailable=true,playbackGeneration=0;
+recordedGong.addEventListener('error',()=>{recordedAvailable=false;});
+recordedGong.src=new URL('./gong.mp3',document.baseURI).href;
+function stopRecordedGong(){
+ playbackGeneration++;
+ recordedGong.pause();
+ try{recordedGong.currentTime=0;}catch{}
+}
+async function playCeremony(){
+ if(!soundEnabled)return;
+ const generation=++playbackGeneration;
+ if(recordedAvailable){
+  try{
+   recordedGong.currentTime=0;
+   await recordedGong.play();
+   return;
+  }catch(error){
+   if(generation!==playbackGeneration||!soundEnabled||!opened)return;
+   console.debug('Recorded gong unavailable; using synthesized sound.',error);
+  }
+ }
+ if(generation===playbackGeneration&&soundEnabled&&opened)await gong();
+}
 try{soundEnabled=localStorage.getItem('imperial-scroll-sound')!=='off';}catch{}
 function syncSound(){
  soundButton.setAttribute('aria-pressed',String(soundEnabled));
@@ -189,7 +217,7 @@ function syncSound(){
  if(audioMaster&&audio){audioMaster.gain.setTargetAtTime(soundEnabled?.55:0,audio.currentTime,.04);}
 }
 soundButton.addEventListener('click',()=>{
- soundEnabled=!soundEnabled;syncSound();
+ soundEnabled=!soundEnabled;if(!soundEnabled)stopRecordedGong();syncSound();
  try{localStorage.setItem('imperial-scroll-sound',soundEnabled?'on':'off');}catch{}
 });
 syncSound();
@@ -284,7 +312,7 @@ function flip(){
  opened=!opened;toggle.setAttribute('aria-pressed',String(opened));hint.setAttribute('aria-pressed',String(opened));
  toggle.textContent=opened?'Thu chiếu lại':'Xem trước chiếu';hint.textContent=opened?'Thu chiếu':'Khai chiếu';
  readButton.hidden=!opened;stageFrame.classList.toggle('is-open',opened);ceremony.textContent=opened?'Đã khai chiếu':'Chưa mở';
- if(opened){void gong();sparkleBurst();}else stopSparkles();
+ if(opened){void playCeremony();sparkleBurst();}else{stopRecordedGong();stopSparkles();}
  setOpen(opened);
 }
 toggle.addEventListener('click',()=>{
