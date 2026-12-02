@@ -68,11 +68,52 @@ textarea::placeholder{color:#9d8c7c}
 .panel-actions{display:grid;grid-template-columns:1fr;gap:9px;border-top:1px solid var(--line);padding-top:20px}
 .panel-actions .primary,.panel-actions .secondary{width:100%;font-size:14px}
 #status{min-height:18px;color:#ddc3a0;font-size:12px;line-height:1.6;margin:9px 0 0}
-#reading{width:min(calc(100% - 28px),680px);max-height:85svh;overflow:auto;border:4px double #9b632b;border-radius:12px;background:#fff0ca;color:#342018;padding:clamp(23px,5vw,44px);font-family:var(--serif);box-shadow:0 18px 100px #0008}
-#reading::backdrop{background:#120d0be6}
-#reading h2{text-align:center;color:#842d21;font-size:clamp(27px,5vw,36px);margin:0 0 20px}
-#reading p{white-space:pre-wrap;overflow-wrap:anywhere;font:500 clamp(18px,3vw,23px)/1.85 var(--serif);text-align:center;margin:0 0 28px}
-#reading form{display:flex;justify-content:center}
+/* Second stage of the ceremony: a large, accessible parchment reading view. */
+html{scrollbar-gutter:stable}
+body.reading-open{overflow:hidden}
+#reading{
+ box-sizing:border-box;position:fixed;inset:0;margin:auto;width:90vw;max-width:none;
+ height:90vh;height:90dvh;max-height:none;padding:0;
+ overflow:visible;border:1px solid #c28b4a;border-radius:10px;color:#392214;
+ background:#f6dfad;box-shadow:0 22px 100px #0009;font-family:var(--serif);color-scheme:light;
+}
+#reading::backdrop{background:#140d09ba;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:reading-backdrop .42s ease-out both}
+@keyframes reading-backdrop{from{opacity:0}to{opacity:1}}
+.reading-paper{
+ display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100%;min-height:0;
+ overflow:hidden;border-radius:inherit;padding:clamp(12px,2.5vw,32px);
+ background:radial-gradient(ellipse at 48% 42%,#fff3cf 0%,#f6dfad 65%,#dfb777 100%);
+ border-left:clamp(6px,1.4vw,18px) solid #923a2b;border-right:clamp(6px,1.4vw,18px) solid #923a2b;
+ box-shadow:inset 0 0 0 2px #b87c37,inset 0 0 0 5px #f1cf8b;
+}
+.reading-head{text-align:center;position:relative;padding:clamp(12px,3vh,30px) 38px 14px;border-bottom:1px solid #9f68384d}
+.reading-kicker{font:600 10px/1.5 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:#7b432b}
+#reading h2{font:700 clamp(27px,5vw,48px)/1.2 var(--serif);letter-spacing:.04em;color:#842d21;margin:7px 0 0}
+.reading-close{position:absolute;top:0;right:0;width:44px;height:44px;display:grid;place-items:center;border:1px solid #98613555;border-radius:50%;background:#fff2cf;color:#6b3524;font:400 26px/1 var(--sans)}
+.reading-close:hover{background:#f0d39b}
+#reading button:focus-visible{outline:2px solid #842d21;outline-offset:3px}
+.reading-body{min-height:0;overflow:auto;overscroll-behavior:contain;padding:clamp(16px,4vw,48px) clamp(3px,3vw,38px);display:flex;flex-direction:column}
+#reading p{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;font:600 clamp(22px,3.1vw,40px)/1.65 var(--serif);text-align:center;max-width:34ch;width:100%;margin:auto;color:#321e13}
+#reading p[data-length="long"]{font-size:clamp(19px,2.3vw,30px);max-width:45ch}
+.reading-foot{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;padding:14px 0 4px;border-top:1px solid #9f68384d}
+.reading-seal{display:grid;place-items:center;width:38px;height:38px;flex:none;border:3px double #e8b77c;border-radius:3px;background:#96372b;color:#ffdeb0;font:700 20px serif;transform:rotate(-6deg)}
+#reading form{display:flex;justify-content:center;margin:0}
+#reading .primary{min-height:44px;background:#8b3327;color:#fff0d4;border-color:#8b3327;padding:11px 24px}
+#reading .primary:hover{background:#70271e}
+@media(max-width:540px){
+ #reading{width:90vw;height:90vh;height:90dvh;border-radius:8px}
+ .reading-paper{padding:11px;border-left-width:7px;border-right-width:7px}
+ .reading-head{padding:15px 32px 12px}.reading-close{width:40px;height:40px}
+ .reading-body{padding:20px 7px}
+ #reading p{font-size:clamp(21px,5.8vw,28px);line-height:1.7}
+ #reading p[data-length="long"]{font-size:clamp(19px,5.1vw,24px)}
+ .reading-foot{gap:10px;padding-top:12px}
+}
+@media(max-height:450px){
+ .reading-head{padding-top:3px;padding-bottom:7px}.reading-kicker{display:none}#reading h2{font-size:26px;margin-top:0}
+ .reading-body{padding:10px 8px}.reading-foot{padding-top:7px}.reading-seal{display:none}
+}
+@media(prefers-reduced-motion:reduce){#reading::backdrop{animation:none}}
 footer{text-align:center;color:#a9937a;font-size:11px;border-top:1px solid var(--line);padding-top:16px}
 .receiver main{display:block;max-width:820px}
 .receiver .panel{display:none}
@@ -137,8 +178,14 @@ footer{text-align:center;color:#a9937a;font-size:11px;border-top:1px solid var(-
 <div id="fallback" hidden></div>
 </div>
 <div class="stage-bottom"><button id="hint" type="button" disabled aria-pressed="false">Khai chiếu</button><button id="read" type="button" class="quiet" hidden>Đọc rõ hơn</button><button class="sound" id="sound" type="button" aria-label="Âm thanh nghi lễ" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="sound-wave" d="M15 9q3 3 0 6m3-9q6 6 0 12"/><path class="mute-line" d="m16 9 5 6m0-6-5 6"/></svg><span id="sound-label">Âm thanh</span></button></div>
-<p class="experience-caption" id="experience-caption">Chạm vào cuộn chiếu hoặc nhấn Khai chiếu để xem nội dung.</p>
-<dialog id="reading" aria-labelledby="read-title"><h2 id="read-title">Chiếu chỉ</h2><p id="reading-text"></p><form method="dialog"><button class="primary">Đóng</button></form></dialog>
+<p class="experience-caption" id="experience-caption">Chạm vào cuộn chiếu hoặc nhấn Khai chiếu. Chiếu sẽ tự phóng lớn để đọc.</p>
+<dialog id="reading" aria-labelledby="read-title">
+ <div class="reading-paper">
+  <div class="reading-head"><div class="reading-kicker">Phụng chỉ</div><h2 id="read-title">CHIẾU CHỈ</h2><button type="button" class="reading-close" id="reading-close" aria-label="Thu chiếu và đóng" autofocus>×</button></div>
+  <div class="reading-body" id="reading-body"><p id="reading-text"></p></div>
+  <div class="reading-foot"><span class="reading-seal" aria-hidden="true">旨</span><form method="dialog"><button class="primary" type="submit">Thu chiếu</button></form></div>
+ </div>
+</dialog>
 </section>
 <section class="panel" id="composer" aria-labelledby="heading">
 <div class="eyebrow">Tạo lời nhắn của riêng bạn</div>
@@ -268,6 +315,7 @@ function viewMode(value){
 document.querySelector('#edit-jump').addEventListener('click',()=>{document.querySelector('#composer').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});});
 viewMode(receiver);
 let redraw=()=>{}, setOpen=()=>{}, opened=false;
+let focusPending=false,focusAnimation=null,scrollScreenBounds=()=>null;
 const content=()=>message.value.trim()||'Chưa có nội dung';
 const sparkleLayer=document.querySelector('#sparkles');
 function stopSparkles(){sparkleLayer.replaceChildren();}
@@ -292,7 +340,52 @@ function sparkleBurst(){
  sparkleLayer.appendChild(fragment);
 }
 const readButton=document.querySelector('#read'),reading=document.querySelector('#reading'),readingText=document.querySelector('#reading-text');
-readButton.addEventListener('click',()=>{readingText.textContent=content();reading.showModal();});
+const readingBody=document.querySelector('#reading-body');
+function showFocusedScroll(){
+ if(!opened||reading.open)return;
+ focusPending=false;
+ // Capture the actual on-screen position before entering the browser top layer.
+ const origin=scrollScreenBounds();
+ readingText.textContent=content();
+ readingText.dataset.length=content().length>135?'long':'short';
+ reading.showModal();
+ document.body.classList.add('reading-open');
+ readingBody.scrollTop=0;
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&typeof reading.animate==='function'){
+  const dest=reading.getBoundingClientRect();
+  const valid=origin&&origin.width>0&&origin.height>0&&dest.width>0&&dest.height>0;
+  const dx=valid?origin.x-dest.x+(origin.width-dest.width)/2:0;
+  const dy=valid?origin.y-dest.y+(origin.height-dest.height)/2:0;
+  const sx=valid?Math.max(.08,Math.min(1,origin.width/dest.width)):.8;
+  const sy=valid?Math.max(.08,Math.min(1,origin.height/dest.height)):.8;
+  focusAnimation=reading.animate([
+   {transform:'translate('+dx+'px,'+dy+'px) scale('+sx+','+sy+')',opacity:.35},
+   {transform:'translate(0,0) scale(1,1)',opacity:1}
+  ],{duration:480,easing:'cubic-bezier(.2,.75,.22,1)'});
+ }
+}
+function openingFinished(){
+ if(!opened)return;
+ readButton.hidden=false;
+ if(focusPending)showFocusedScroll();
+}
+readButton.addEventListener('click',showFocusedScroll);
+document.querySelector('#reading-close').addEventListener('click',()=>reading.close());
+reading.addEventListener('click',event=>{
+ // Only clicks on the backdrop (outside the paper rectangle) dismiss the reading view.
+ if(event.target!==reading)return;
+ const r=reading.getBoundingClientRect();
+ if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)reading.close();
+});
+reading.addEventListener('close',()=>{
+ if(reading.open)return;
+ document.body.classList.remove('reading-open');
+ if(focusAnimation){focusAnimation.cancel();focusAnimation=null;}
+ focusPending=false;
+ // Return to the original ceremony and roll the paper back into the ruler's hand.
+ if(opened)flip();
+ hint.focus({preventScroll:true});
+});
 function refresh(){count.textContent=message.value.length+' / '+MAX;
  document.querySelector('#share').disabled=!message.value.trim();
  document.querySelector('#input-help').textContent=message.value.trim()?'Tự động căn chữ':'Nhập nội dung để gửi chiếu';
@@ -311,8 +404,12 @@ document.querySelector('#clear-message').addEventListener('click',()=>{message.v
 function flip(){
  opened=!opened;toggle.setAttribute('aria-pressed',String(opened));hint.setAttribute('aria-pressed',String(opened));
  toggle.textContent=opened?'Thu chiếu lại':'Xem trước chiếu';hint.textContent=opened?'Thu chiếu':'Khai chiếu';
- readButton.hidden=!opened;stageFrame.classList.toggle('is-open',opened);ceremony.textContent=opened?'Đã khai chiếu':'Chưa mở';
- if(opened){void playCeremony();sparkleBurst();}else{stopRecordedGong();stopSparkles();}
+ focusPending=opened;readButton.hidden=true;
+ stageFrame.classList.toggle('is-open',opened);ceremony.textContent=opened?'Đã khai chiếu':'Chưa mở';
+ if(opened){void playCeremony();sparkleBurst();}else{
+  stopRecordedGong();stopSparkles();
+  if(reading.open)reading.close();
+ }
  setOpen(opened);
 }
 toggle.addEventListener('click',()=>{
@@ -692,6 +789,21 @@ function shape(p){
  }
  geometry.attributes.position.needsUpdate=true;geometry.attributes.uv.needsUpdate=true;geometry.computeVertexNormals();geometry.computeBoundingSphere();
 }
+// Project the open paper's corners into viewport coordinates for the zoom transition.
+scrollScreenBounds=()=>{
+ const rect=renderer.domElement.getBoundingClientRect();
+ if(!rect.width||!rect.height)return null;
+ scroll.updateWorldMatrix(true,false);
+ const points=[];
+ for(const x of [-W/2,W/2])for(const y of [0,-H]){
+  const v=new THREE.Vector3(x,y,.24);
+  scroll.localToWorld(v);v.project(camera);
+  points.push([rect.left+(v.x+1)*rect.width/2,rect.top+(1-v.y)*rect.height/2]);
+ }
+ const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
+ const x=Math.min(...xs),y=Math.min(...ys);
+ return {x,y,width:Math.max(...xs)-x,height:Math.max(...ys)-y};
+};
 function render(now){
  raf=0;
  const dt=previous?Math.min((now-previous)/1000,.05):1/60;previous=now;
@@ -701,7 +813,11 @@ function render(now){
   const p=progress*progress*progress*(progress*(progress*6-15)+10);shape(p);dirty=true;
  }
  if(dirty){renderer.render(scene,camera);dirty=false;}
- if(progress!==target)raf=requestAnimationFrame(render);else previous=0;
+ if(progress!==target)raf=requestAnimationFrame(render);else{
+  previous=0;
+  // No guessed timeout: focus only after the last unrolling frame has rendered.
+  if(progress===1&&opened)openingFinished();
+ }
 }
 function requestRender(){dirty=true;if(!raf)raf=requestAnimationFrame(render);}
 redraw=()=>{paint();requestRender();};
@@ -728,12 +844,13 @@ renderer.domElement.addEventListener('click',event=>{
 shape(0);resize();toggle.disabled=false;hint.disabled=false;
 renderer.domElement.addEventListener('webglcontextlost',event=>{
  event.preventDefault();toggle.disabled=true;hint.disabled=true;status.textContent='Kết nối đồ họa bị gián đoạn. Hãy tải lại trang.';ceremony.textContent='Hãy tải lại trang';
+ if(opened){scrollScreenBounds=()=>null;openingFinished();}
 });
 }catch(error){
  console.error('3D initialization failed',error);
  document.querySelector('#portrait-view').hidden=true;fallback.hidden=false;fallback.textContent='Không thể tải mô hình 3D. Hãy kiểm tra WebGL và kết nối mạng.';
  toggle.disabled=false;hint.disabled=false;hint.textContent='Mở chiếu dạng văn bản';
- setOpen=value=>{fallback.textContent=value?content():'Chiếu chỉ đang cuộn';};
+ setOpen=value=>{fallback.textContent=value?content():'Chiếu chỉ đang cuộn';if(value)openingFinished();};
  redraw=()=>{if(opened)fallback.textContent=content();};
  status.textContent='Chế độ 3D chưa khả dụng.';
 }
