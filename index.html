@@ -159,6 +159,15 @@ footer{text-align:center;color:#a9937a;font-size:11px;border-top:1px solid var(-
 /* Effects must never pass over the portrait's face or crown. Keep the
    text and physical scroll unmasked; their position is calibrated separately. */
 .stage.photo-mode #sparkles{clip-path:polygon(50% 0,100% 0,100% 100%,0 100%,0 50%,50% 50%)}
+/* A single native button covers the complete portrait and 3D scene.
+   No narrow raycast target is required; vertical touch scrolling remains available. */
+#portrait-action{position:absolute;inset:0;z-index:4;width:100%;height:100%;padding:0;border:0;border-radius:inherit;background:transparent;cursor:pointer;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+#portrait-action:disabled{cursor:wait;opacity:1}
+#portrait-action:focus-visible{outline:2px solid #f5d9a4;outline-offset:-5px}
+#portrait-action-label{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);max-width:calc(100% - 24px);width:max-content;padding:8px 13px;border:1px solid #f1d29c66;border-radius:24px;background:#211610d9;color:#ffe8bb;font:600 11px/1.4 var(--sans);box-shadow:0 3px 12px #0004;text-align:center;pointer-events:none}
+#portrait-action:disabled #portrait-action-label{visibility:hidden}
+.stage.is-open #portrait-action-label{opacity:0}
+@media(hover:hover){#portrait-action:hover:not(:disabled) #portrait-action-label{background:#513820ed;border-color:#e6c18b}}
 </style>
 </head>
 <body>
@@ -174,11 +183,11 @@ footer{text-align:center;color:#a9937a;font-size:11px;border-top:1px solid var(-
 <path d="M110 210q35-32 70 0t70 0m-155 8q50 30 100 0m355 364q35-32 70 0t70 0m-155 8q50 30 100 0" stroke-opacity=".65"/>
 </g></svg>
 <div class="stage-glow"></div>
-<div id="portrait-view"><img id="royal-photo" alt="" aria-hidden="true" hidden><div id="scene"></div><img id="royal-hand" alt="" aria-hidden="true" hidden><div id="sparkles" aria-hidden="true"></div></div>
+<div id="portrait-view"><img id="royal-photo" alt="" aria-hidden="true" hidden><div id="scene"></div><img id="royal-hand" alt="" aria-hidden="true" hidden><div id="sparkles" aria-hidden="true"></div><button id="portrait-action" type="button" aria-label="Khai chiếu trực tiếp trên hình" aria-pressed="false" disabled><span aria-hidden="true" id="portrait-action-label">Chạm vào hình để khai chiếu</span></button></div>
 <div id="fallback" hidden></div>
 </div>
 <div class="stage-bottom"><button id="hint" type="button" disabled aria-pressed="false">Khai chiếu</button><button id="read" type="button" class="quiet" hidden>Đọc rõ hơn</button><button class="sound" id="sound" type="button" aria-label="Âm thanh nghi lễ" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="sound-wave" d="M15 9q3 3 0 6m3-9q6 6 0 12"/><path class="mute-line" d="m16 9 5 6m0-6-5 6"/></svg><span id="sound-label">Âm thanh</span></button></div>
-<p class="experience-caption" id="experience-caption">Chạm vào cuộn chiếu hoặc nhấn Khai chiếu. Chiếu sẽ tự phóng lớn để đọc.</p>
+<p class="experience-caption" id="experience-caption">Chạm vào bất kỳ vị trí nào trên hình để khai chiếu. Chiếu sẽ tự phóng lớn để đọc.</p>
 <dialog id="reading" aria-labelledby="read-title">
  <div class="reading-paper">
   <div class="reading-head"><div class="reading-kicker">Phụng chỉ</div><h2 id="read-title">CHIẾU CHỈ</h2><button type="button" class="reading-close" id="reading-close" aria-label="Thu chiếu và đóng" autofocus>×</button></div>
@@ -316,6 +325,13 @@ document.querySelector('#edit-jump').addEventListener('click',()=>{document.quer
 viewMode(receiver);
 let redraw=()=>{}, setOpen=()=>{}, opened=false;
 let focusPending=false,focusAnimation=null,scrollScreenBounds=()=>null;
+const portraitAction=document.querySelector('#portrait-action'),portraitActionLabel=document.querySelector('#portrait-action-label');
+let focusReturn=null;
+portraitAction.addEventListener('click',()=>{
+ if(portraitAction.disabled||reading.open)return;
+ if(!opened)focusReturn=portraitAction;
+ flip();
+});
 const content=()=>message.value.trim()||'Chưa có nội dung';
 const sparkleLayer=document.querySelector('#sparkles');
 function stopSparkles(){sparkleLayer.replaceChildren();}
@@ -384,7 +400,9 @@ reading.addEventListener('close',()=>{
  focusPending=false;
  // Return to the original ceremony and roll the paper back into the ruler's hand.
  if(opened)flip();
- hint.focus({preventScroll:true});
+ const returnTarget=focusReturn&&!focusReturn.disabled&&focusReturn.getClientRects().length?focusReturn:hint;
+ focusReturn=null;
+ returnTarget.focus({preventScroll:true});
 });
 function refresh(){count.textContent=message.value.length+' / '+MAX;
  document.querySelector('#share').disabled=!message.value.trim();
@@ -403,6 +421,9 @@ document.querySelector('#random-preset').addEventListener('click',()=>{
 document.querySelector('#clear-message').addEventListener('click',()=>{message.value='';matchPreset();refresh();message.focus();});
 function flip(){
  opened=!opened;toggle.setAttribute('aria-pressed',String(opened));hint.setAttribute('aria-pressed',String(opened));
+ portraitAction.setAttribute('aria-pressed',String(opened));
+ portraitAction.setAttribute('aria-label',opened?'Thu chiếu trực tiếp trên hình':'Khai chiếu trực tiếp trên hình');
+ portraitActionLabel.textContent=opened?'Thu chiếu':'Chạm vào hình để khai chiếu';
  toggle.textContent=opened?'Thu chiếu lại':'Xem trước chiếu';hint.textContent=opened?'Thu chiếu':'Khai chiếu';
  focusPending=opened;readButton.hidden=true;
  stageFrame.classList.toggle('is-open',opened);ceremony.textContent=opened?'Đã khai chiếu':'Chưa mở';
@@ -831,19 +852,10 @@ function resize(){
  renderer.setSize(width,height,false);requestRender();
 }
 const observer=new ResizeObserver(resize);observer.observe(stageFrame);
-const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();
-renderer.domElement.addEventListener('click',event=>{
- const rect=renderer.domElement.getBoundingClientRect();
- pointer.set((event.clientX-rect.left)/rect.width*2-1,-(event.clientY-rect.top)/rect.height*2+1);
- ray.setFromCamera(pointer,camera);
- const hit=ray.intersectObject([scroll,royal],true).length>0;
- // The raised hand remains an easy touch target even when the closed roll is small.
- const u=(event.clientX-rect.left)/rect.width,v=(event.clientY-rect.top)/rect.height;
- if(hit||(photoMode&&u>.70&&u<.91&&v>.25&&v<.38))flip();
-});
-shape(0);resize();toggle.disabled=false;hint.disabled=false;
+// The portrait button owns all scene activation, including touch and keyboard.
+shape(0);resize();toggle.disabled=false;hint.disabled=false;portraitAction.disabled=false;
 renderer.domElement.addEventListener('webglcontextlost',event=>{
- event.preventDefault();toggle.disabled=true;hint.disabled=true;status.textContent='Kết nối đồ họa bị gián đoạn. Hãy tải lại trang.';ceremony.textContent='Hãy tải lại trang';
+ event.preventDefault();toggle.disabled=true;hint.disabled=true;portraitAction.disabled=true;status.textContent='Kết nối đồ họa bị gián đoạn. Hãy tải lại trang.';ceremony.textContent='Hãy tải lại trang';
  if(opened){scrollScreenBounds=()=>null;openingFinished();}
 });
 }catch(error){
