@@ -88,6 +88,50 @@ body{background-image:radial-gradient(ellipse at 30% 35%,#55291f 0,#271416 48%,#
 .stage.photo-mode .stage-glow{display:none}
 .receiver .stage.photo-mode{height:clamp(500px,83svh,900px)}
 @media(max-width:790px){.stage.photo-mode,.receiver .stage.photo-mode{height: min(145vw,77svh);min-height:400px}.stage.photo-mode .stage-top{top:12px;left:12px}.stage.photo-mode .sound{top:12px;right:12px}.stage.photo-mode .stage-bottom{bottom:12px}}
+
+/* Responsive cinematic composition */
+.shell{max-width:1700px;padding:20px clamp(12px,2.6vw,44px)}
+header{min-height:64px;padding-bottom:14px}
+main{grid-template-columns:minmax(0,1fr) minmax(320px,390px);gap:clamp(16px,2.3vw,36px);align-items:start;min-height:0;padding:20px 0}
+.panel{padding:clamp(20px,2vw,30px);min-width:0;border-radius:18px}
+.panel h1{font-size:clamp(26px,2.4vw,36px);line-height:1.27}
+.panel p{font-size:14px;line-height:1.75;color:#cdb9ab}
+.panel label{font-size:13px}
+select,textarea{font-size:14px;border-color:#b08b6066;border-radius:10px}
+textarea{min-height:155px}
+.counter{font-size:11px}
+.primary,.secondary,.quiet{min-height:46px}
+.primary{font-size:14px}
+.stage.photo-mode{height:clamp(640px,91svh,1060px);background:#1c1312;box-shadow:inset 0 0 65px #0005,0 18px 55px #0004}
+.stage.photo-mode #portrait-view{border-radius:10px;box-shadow:0 0 60px #0008}
+.stage.photo-mode .stage-top,.stage.photo-mode .sound,.stage.photo-mode .stage-bottom{z-index:5}
+.stage.photo-mode .stage-top{background:#211719e8;padding:10px 14px;box-shadow:0 3px 18px #0004}
+.stage.photo-mode .sound{background:#211719ed;min-height:44px}
+.stage-bottom{gap:10px;flex-wrap:wrap}
+#hint{font-weight:600;font-size:13px;min-height:46px;padding:10px 20px;background:linear-gradient(120deg,#f6d9a5,#c59a57);color:#332014;border-color:#e2bf84}
+#hint:hover{background:#ffe2ae}
+.stage-bottom #read{font-size:13px;min-height:46px;background:#211719ef;border-color:#d9b27c88}
+.stage.is-open #hint{background:#211719ef;color:#f4dfbb;border-color:#d9b27c88}
+#reading{width:min(calc(100% - 28px),680px);padding:clamp(24px,5vw,44px);background:#fff1cc;border:5px double #9a5c2e}
+#reading h2{font-size:clamp(25px,5vw,36px)}
+#reading p{font:500 clamp(18px,2.6vw,23px)/1.85 var(--serif);color:#3b2117;text-align:center;margin:22px 0 30px}
+#fallback{z-index:4}
+.receiver main{max-width:1120px}
+.receiver .stage.photo-mode{height:clamp(640px,90svh,1080px)}
+/* Finite sparkles, independent of WebGL. */
+#sparkles{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+.spark{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);opacity:0;filter:drop-shadow(0 0 4px #ffd77a);animation:gold-spark var(--duration) var(--delay) cubic-bezier(.18,.65,.32,1) both}
+.spark::before{content:"";position:absolute;inset:0;background:#ffebaf;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+.spark.dot::before{clip-path:none;border-radius:50%;background:#eec476}
+@keyframes gold-spark{0%{opacity:0;transform:translate(-50%,-50%) scale(.1)}18%{opacity:1;transform:translate(-50%,-50%) scale(1)}50%{opacity:.9}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.15) rotate(100deg)}}
+@media(min-width:1001px){.panel{position:sticky;top:16px}}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr);max-width:760px;margin:auto}.panel{width:100%}.stage.photo-mode,.receiver .stage.photo-mode{height:auto;aspect-ratio:2/3;min-height:0;max-height:1050px}.stage{height:clamp(420px,74svh,780px)}}
+@media(max-width:540px){
+ .shell{padding:10px 10px 16px}header{min-height:56px;gap:8px;padding-bottom:10px}.brand{font-size:17px;gap:8px}.seal{width:34px;height:34px}.quiet{padding:9px 10px;font-size:11px}header>.eyebrow{display:none}
+ main{padding:12px 0;gap:12px}.stage{border-radius:12px}.stage.photo-mode #portrait-view{border-radius:0}.stage.photo-mode .stage-top{top:9px;left:9px;padding:7px 9px}.stage-top strong{font-size:12px}.stage-top span{font-size:9px}.stage.photo-mode .sound{top:9px;right:9px;min-height:44px;padding:8px 10px}.sound #sound-label{display:none}.stage-bottom{left:8px;right:8px;bottom:12px;gap:6px}#hint,.stage-bottom #read{font-size:12px;min-height:44px;padding:10px 13px}
+ .panel{padding:19px;border-radius:14px}.panel h1{font-size:28px}.panel p{font-size:13px}textarea,select{font-size:16px;line-height:1.6}.counter{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){#sparkles{display:none}.spark{animation:none!important}}
 </style>
 </head>
 <body>
@@ -103,18 +147,18 @@ body{background-image:radial-gradient(ellipse at 30% 35%,#55291f 0,#271416 48%,#
 <path d="M110 210q35-32 70 0t70 0m-155 8q50 30 100 0m355 364q35-32 70 0t70 0m-155 8q50 30 100 0" stroke-opacity=".65"/>
 </g></svg>
 <div class="stage-glow"></div>
-<div id="portrait-view"><img id="royal-photo" alt="" aria-hidden="true" hidden><div id="scene"></div><img id="royal-hand" alt="" aria-hidden="true" hidden></div>
+<div id="portrait-view"><img id="royal-photo" alt="" aria-hidden="true" hidden><div id="scene"></div><img id="royal-hand" alt="" aria-hidden="true" hidden><div id="sparkles" aria-hidden="true"></div></div>
 <div id="fallback" hidden></div>
 <div class="stage-top eyebrow"><span>Ngự chiếu</span><strong id="ceremony">Bệ hạ đang chờ</strong></div>
 <button class="sound" id="sound" type="button" aria-label="Âm thanh nghi lễ" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="sound-wave" d="M15 9q3 3 0 6m3-9q6 6 0 12"/><path class="mute-line" d="m16 9 5 6m0-6-5 6"/></svg><span id="sound-label">Âm thanh</span></button>
 <div class="stage-note">Chạm để mở · Chạm lại để thu chiếu</div>
-<div class="stage-bottom"><button id="hint" type="button" disabled>Chạm vào chiếu để khai chỉ</button><button id="read" type="button" class="quiet" hidden>Đọc chiếu</button></div>
-<dialog id="reading" aria-labelledby="read-title"><h2 id="read-title">Chiếu chỉ</h2><p id="reading-text"></p><form method="dialog"><button class="primary">Thu lại</button></form></dialog>
+<div class="stage-bottom"><button id="hint" type="button" disabled>Chạm vào chiếu để khai chỉ</button><button id="read" type="button" class="quiet" hidden>Đọc rõ hơn</button></div>
+<dialog id="reading" aria-labelledby="read-title"><h2 id="read-title">Chiếu chỉ</h2><p id="reading-text"></p><form method="dialog"><button class="primary">Đóng bản đọc</button></form></dialog>
 </section>
 <section class="panel" aria-labelledby="heading">
 <div class="eyebrow">Soạn chiếu</div>
-<h1 id="heading">Hôm nay ban chỉ gì?</h1>
-<p>Chọn một lời có sẵn hoặc tự soạn chiếu của riêng bạn. Mở chiếu để xem trước, rồi gửi cho người nhận.</p>
+<h1 id="heading">Soạn chiếu chỉ</h1>
+<p>Chọn lời mẫu hoặc tự viết. Khai chiếu để xem trước, rồi gửi liên kết cho người nhận.</p>
 <label for="preset">Chọn lời truyền chỉ</label>
 <select id="preset">
 <option value="">Tự viết lời của bạn</option>
@@ -211,6 +255,28 @@ mode.addEventListener('click',()=>viewMode(!receiver));
 viewMode(receiver);
 let redraw=()=>{}, setOpen=()=>{}, opened=false;
 const content=()=>message.value.trim()||defaultText;
+const sparkleLayer=document.querySelector('#sparkles');
+function stopSparkles(){sparkleLayer.replaceChildren();}
+function sparkleBurst(){
+ stopSparkles();
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const fragment=document.createDocumentFragment();
+ const compact=matchMedia('(max-width:540px)').matches;
+ const portrait=stageFrame.classList.contains('photo-mode');
+ for(let i=0;i<(compact?22:36);i++){
+  const spark=document.createElement('span');spark.className=i%3===0?'spark dot':'spark';
+  const t=Math.random(),side=i%2?1:-1;
+  const center=portrait?64-12*t:50;
+  const x=center+side*(portrait?25:32)+Math.random()*4-2;
+  const y=(portrait?31:16)+t*(portrait?43:70);
+  const delay=t*1.25+Math.random()*.22;
+  const duration=1.2+Math.random()*.9;
+  for(const [key,value] of Object.entries({x:x+'%',y:y+'%',size:(i%3===0?2+Math.random()*3:6+Math.random()*8)+'px',dx:(side*(12+Math.random()*42))+'px',dy:(-18-Math.random()*50)+'px',delay:delay+'s',duration:duration+'s'}))spark.style.setProperty('--'+key,value);
+  spark.addEventListener('animationend',()=>spark.remove(),{once:true});
+  fragment.appendChild(spark);
+ }
+ sparkleLayer.appendChild(fragment);
+}
 const readButton=document.querySelector('#read'),reading=document.querySelector('#reading'),readingText=document.querySelector('#reading-text');
 readButton.addEventListener('click',()=>{readingText.textContent=content();reading.showModal();});
 function refresh(){count.textContent=message.value.length+' / '+MAX;redraw();}
@@ -222,7 +288,7 @@ function flip(){
  opened=!opened;toggle.setAttribute('aria-pressed',String(opened));hint.setAttribute('aria-pressed',String(opened));
  toggle.textContent=opened?'Thu chiếu · Cuộn lại':'Khai chỉ · Mở chiếu';hint.textContent=opened?'Thu chiếu · Cuộn lại':'Khai chỉ · Mở chiếu';
  readButton.hidden=!opened;stageFrame.classList.toggle('is-open',opened);ceremony.textContent=opened?'Bệ hạ đã ban chiếu':'Bệ hạ đang chờ';
- if(opened)void gong();
+ if(opened){void gong();sparkleBurst();}else stopSparkles();
  setOpen(opened);
 }
 toggle.addEventListener('click',flip);hint.addEventListener('click',flip);
@@ -496,16 +562,16 @@ function wrap(value,maxWidth){
 function paint(){
  ctx.drawImage(base,0,0);
  ctx.textAlign='center';ctx.textBaseline='middle';
- ctx.fillStyle='#8f3426';ctx.font='600 68px '+SERIF;ctx.fillText('CHIẾU CHỈ',600,225);
- ctx.strokeStyle='#a26b37';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(270,294);ctx.lineTo(930,294);ctx.stroke();
- let size=88,lines=[];
- while(size>=22){ctx.font='500 '+size+'px '+SERIF;lines=wrap(content(),900);if(lines.length*size*1.52<=790||size===22)break;size=Math.max(22,size-4);}
+ ctx.fillStyle='#74271d';ctx.font='700 79px '+SERIF;ctx.fillText('CHIẾU CHỈ',600,205);
+ ctx.strokeStyle='#a26b37';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(230,272);ctx.lineTo(970,272);ctx.stroke();
+ let size=106,lines=[];
+ while(size>=22){ctx.font='600 '+size+'px '+SERIF;lines=wrap(content(),990);if(lines.length*size*1.47<=860||size===22)break;size=Math.max(22,size-3);}
  // Explicit blank lines can exceed the page even at the smallest size.
- const step=Math.min(size*1.52,790/Math.max(lines.length,1));
- if(step<size){size=Math.max(2,step*.8);ctx.font='500 '+size+'px '+SERIF;}
- ctx.fillStyle='#54251b';let y=710-(lines.length-1)*step/2;
- for(const line of lines){ctx.fillText(line,600,y,900);y+=step;}
- ctx.save();ctx.translate(600,1230);ctx.rotate(-.075);ctx.fillStyle='#9d3028';ctx.fillRect(-76,-76,152,152);ctx.strokeStyle='#ecc88e';ctx.lineWidth=5;ctx.strokeRect(-64,-64,128,128);ctx.fillStyle='#f2d19a';ctx.font='bold 72px serif';ctx.fillText('旨',0,4);ctx.restore();
+ const step=Math.min(size*1.47,860/Math.max(lines.length,1));
+ if(step<size){size=Math.max(2,step*.8);ctx.font='600 '+size+'px '+SERIF;}
+ ctx.fillStyle='#2e1a10';let y=730-(lines.length-1)*step/2;
+ for(const line of lines){ctx.fillText(line,600,y,990);y+=step;}
+ ctx.save();ctx.translate(600,1270);ctx.rotate(-.075);ctx.fillStyle='#9d3028';ctx.fillRect(-62,-62,124,124);ctx.strokeStyle='#ecc88e';ctx.lineWidth=5;ctx.strokeRect(-51,-51,102,102);ctx.fillStyle='#f2d19a';ctx.font='bold 61px serif';ctx.fillText('旨',0,4);ctx.restore();
  texture.needsUpdate=true;
 }
 redraw=paint;paint();
@@ -561,9 +627,9 @@ function shape(p){
   // Anchor the actual grip point on the upper rod to the portrait fist.
   // Orthographic portrait spans 6 x 9 world units, so calibration is resolution-independent.
   const grip=new THREE.Vector3(6*(834/1024-.5),9*(.5-480/1536),1.10);
-  scroll.scale.setScalar(.66);
-  scroll.rotation.set(0,0,-.23);
-  const gripOffset=new THREE.Vector3(1.20,0,0).multiplyScalar(.66).applyEuler(scroll.rotation);
+  scroll.scale.set(.77,.69,.66);
+  scroll.rotation.set(0,0,-.18);
+  const gripOffset=new THREE.Vector3(1.40*.77,0,0).applyEuler(scroll.rotation);
   scroll.position.copy(grip.sub(gripOffset));
   shadow.visible=false;
  }else{
@@ -587,16 +653,16 @@ function render(now){
  raf=0;
  const dt=previous?Math.min((now-previous)/1000,.05):1/60;previous=now;
  if(progress!==target){
-  const delta=target-progress,step=dt/(target===1?2.1:1.4);
+  const delta=target-progress,step=dt/(target===1?1.9:1.35);
   progress=reduced.matches||Math.abs(delta)<=step?target:progress+Math.sign(delta)*step;
-  const p=progress*progress*(3-2*progress);shape(p);dirty=true;
+  const p=progress*progress*progress*(progress*(progress*6-15)+10);shape(p);dirty=true;
  }
  if(dirty){renderer.render(scene,camera);dirty=false;}
  if(progress!==target)raf=requestAnimationFrame(render);else previous=0;
 }
 function requestRender(){dirty=true;if(!raf)raf=requestAnimationFrame(render);}
 redraw=()=>{paint();requestRender();};
-if(document.fonts){Promise.all([document.fonts.load('600 68px '+SERIF,'CHIẾU CHỈ'),document.fonts.load('500 60px '+SERIF,content()+' ăâđêôơư Ắ Ệ Ữ')]).then(()=>redraw()).catch(()=>{});}
+if(document.fonts){Promise.all([document.fonts.load('700 79px '+SERIF,'CHIẾU CHỈ'),document.fonts.load('600 60px '+SERIF,content()+' ăâđêôơư Ắ Ệ Ữ')]).then(()=>redraw()).catch(()=>{});}
 setOpen=value=>{target=value?1:0;requestRender();};
 function resize(){
  fitPortrait();
