@@ -32,14 +32,14 @@ main{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(340px,1fr);gap:cl
 .stage-glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse,#edba7333,transparent 65%);opacity:.2;transition:opacity .8s;z-index:-1}
 .stage.is-open .stage-glow{opacity:1}
 #portrait-view{position:absolute;inset:0}
-#royal-photo,#royal-hand{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;user-select:none}
+#royal-photo,#royal-hand{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none}
 #royal-photo{z-index:0}
 #scene{position:absolute;inset:0;z-index:1}
 #scene canvas{width:100%;height:100%;display:block;touch-action:pan-y;cursor:pointer}
 #royal-hand{z-index:2;clip-path:polygon(78.4% 28.4%,79.6% 28.4%,80.5% 28.8%,81.4% 28.5%,82.3% 28.5%,83.1% 29.0%,84.0% 29.1%,85.0% 29.7%,85.8% 30.4%,85.6% 31.5%,85.1% 32.5%,84.2% 33.0%,83.2% 32.4%,82.3% 32.4%,81.2% 32.1%,80.2% 31.9%,79.3% 31.6%,78.3% 31.3%,77.2% 31.0%,76.9% 30.3%,77.2% 29.9%,78.0% 29.8%)}
 .stage.photo-mode{background:#221913}
-.stage.photo-mode:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#1b130ee0,transparent 35%,transparent 65%,#1b130ee0),url("./royal-portrait.webp?v=1") center/cover;filter:blur(22px) brightness(.48);transform:scale(1.1);z-index:-1;pointer-events:none}
-.stage.photo-mode #portrait-view{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden;box-shadow:0 0 50px #0006}
+.stage.photo-mode:after{content:none}
+.stage.photo-mode #portrait-view{inset:auto;transform:none;overflow:hidden;box-shadow:none}
 #fallback{position:absolute;inset:12%;display:grid;place-content:center;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;font:500 19px/1.7 var(--serif);z-index:4;color:var(--gold)}
 .stage-bottom{display:flex;align-items:center;gap:10px;padding:14px 0 0}
 .primary,.secondary,.quiet,#hint,.sound{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:12px 15px;border:1px solid transparent;border-radius:9px;font-size:13px;font-weight:600;line-height:1.35;transition:background .18s,border-color .18s}
@@ -89,6 +89,32 @@ footer{text-align:center;color:#a9937a;font-size:11px;border-top:1px solid var(-
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr);max-width:660px;gap:26px;padding:18px 0}.stage.photo-mode,.receiver .stage.photo-mode{height:auto;aspect-ratio:2/3;max-height:85svh;min-height:0}.stage{height:clamp(360px,65svh,750px)}.receiver main{max-width:660px}#edit-jump{display:inline-flex}.panel{scroll-margin-top:12px}}
 @media(max-width:480px){.shell{padding:0 12px 18px}header{min-height:64px}.brand{font-size:18px;gap:8px}.seal{width:34px;height:34px}.header-actions{gap:6px}.header-actions button{font-size:11px;padding:9px 10px;min-height:40px}main{padding:14px 0;gap:22px}.experience-head{margin-bottom:9px}.experience-head h2{font-size:15px}#ceremony{font-size:10px;padding:6px 8px}.stage{border-radius:10px}.stage.photo-mode,.receiver .stage.photo-mode{max-height:none;aspect-ratio:2/3}.stage-bottom{gap:7px;padding-top:10px}#hint{font-size:13px;padding:10px 12px;min-height:46px}.stage-bottom .quiet{font-size:12px;padding:10px}.sound{width:46px;padding:10px}.sound #sound-label{display:none}.experience-caption{font-size:11px;margin-top:8px}.panel{padding:20px}.panel h1{font-size:29px}select,textarea{font-size:16px;line-height:1.6}.counter{font-size:10px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}#sparkles{display:none}.spark{animation:none!important}}
+
+/* One portrait-sized viewport, no cropping or duplicate cover image. */
+.experience:has(.photo-mode){width:100%;max-width:720px;justify-self:center}
+.stage.photo-mode,.receiver .stage.photo-mode{
+ width:100%;height:auto;aspect-ratio:2/3;min-height:0;max-height:none;
+ max-width:min(100%,max(200px,calc((100svh - 235px)*2/3)));
+ margin-inline:auto;background:#211913;
+}
+.experience:has(.photo-mode) .experience-head,
+.experience:has(.photo-mode) .stage-bottom,
+.experience:has(.photo-mode) .experience-caption{
+ width:min(100%,max(200px,calc((100svh - 235px)*2/3)));margin-inline:auto;
+}
+.stage.photo-mode:before{display:none}
+.receiver .experience:has(.photo-mode){margin-inline:auto}
+.stage-bottom{flex-wrap:wrap}
+#hint{min-width:100px}
+@media(max-width:900px){
+ .experience:has(.photo-mode){max-width:100%}
+ .stage.photo-mode,.receiver .stage.photo-mode,
+ .experience:has(.photo-mode) .experience-head,
+ .experience:has(.photo-mode) .stage-bottom,
+ .experience:has(.photo-mode) .experience-caption{max-width:100%;width:100%}
+ .stage.photo-mode,.receiver .stage.photo-mode{height:auto;aspect-ratio:2/3;min-height:0;max-height:none}
+}
+@media(max-width:350px){header{flex-wrap:wrap;padding:10px 0}.header-actions{flex-wrap:wrap}.experience-head{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -293,8 +319,12 @@ try{
 function fitPortrait(){
  if(!photoMode)return;
  const width=stageFrame.clientWidth,height=stageFrame.clientHeight;
- const w=Math.min(width,height*2/3);
- portraitView.style.width=w+'px';portraitView.style.height=w*1.5+'px';
+ if(width<1||height<1)return;
+ // Use the real decoded dimensions rather than a rounded aspect-ratio assumption.
+ const ratio=photo.naturalWidth/photo.naturalHeight;
+ const w=Math.min(width,height*ratio),h=w/ratio;
+ Object.assign(portraitView.style,{width:w+'px',height:h+'px',left:(width-w)/2+'px',top:(height-h)/2+'px'});
+
 }
 fitPortrait();
 const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
@@ -605,9 +635,10 @@ function shape(p){
   // Anchor the actual grip point on the upper rod to the portrait fist.
   // Orthographic portrait spans 6 x 9 world units, so calibration is resolution-independent.
   const grip=new THREE.Vector3(6*(834/1024-.5),9*(.5-480/1536),1.10);
-  scroll.scale.set(.77,.69,.66);
+  scroll.scale.set(.75,.69,.66);
   scroll.rotation.set(0,0,-.18);
-  const gripOffset=new THREE.Vector3(1.40*.77,0,0).applyEuler(scroll.rotation);
+  // Shift the anchor along the rod so its right finial retains a safe margin.
+  const gripOffset=new THREE.Vector3(1.56*.75,0,0).applyEuler(scroll.rotation);
   scroll.position.copy(grip.sub(gripOffset));
   shadow.visible=false;
  }else{
@@ -645,7 +676,7 @@ setOpen=value=>{target=value?1:0;requestRender();};
 function resize(){
  fitPortrait();
  const {width,height}=stage.getBoundingClientRect();if(!width||!height)return;
- const aspect=width/height,v=photoMode?6/aspect:Math.max(6.85,7.6/aspect);
+ const aspect=width/height,v=photoMode?6*photo.naturalHeight/photo.naturalWidth:Math.max(6.85,7.6/aspect);
  camera.left=-v*aspect/2;camera.right=v*aspect/2;camera.top=v/2;camera.bottom=-v/2;camera.updateProjectionMatrix();
  renderer.setSize(width,height,false);requestRender();
 }
@@ -666,7 +697,7 @@ renderer.domElement.addEventListener('webglcontextlost',event=>{
 });
 }catch(error){
  console.error('3D initialization failed',error);
- stage.hidden=true;fallback.hidden=false;fallback.textContent='Không thể tải mô hình 3D. Hãy kiểm tra WebGL và kết nối mạng.';
+ document.querySelector('#portrait-view').hidden=true;fallback.hidden=false;fallback.textContent='Không thể tải mô hình 3D. Hãy kiểm tra WebGL và kết nối mạng.';
  toggle.disabled=false;hint.disabled=false;hint.textContent='Mở chiếu dạng văn bản';
  setOpen=value=>{fallback.textContent=value?content():'Chiếu chỉ đang cuộn';};
  redraw=()=>{if(opened)fallback.textContent=content();};
