@@ -82,19 +82,28 @@ body.reading-open{overflow:hidden}
 .reading-paper{
  display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100%;min-height:0;
  overflow:hidden;border-radius:inherit;padding:clamp(12px,2.5vw,32px);
- background:radial-gradient(ellipse at 48% 42%,#fff3cf 0%,#f6dfad 65%,#dfb777 100%);
- border-left:clamp(6px,1.4vw,18px) solid #923a2b;border-right:clamp(6px,1.4vw,18px) solid #923a2b;
- box-shadow:inset 0 0 0 2px #b87c37,inset 0 0 0 5px #f1cf8b;
+ /* Fine woven gold silk; quiet center keeps the message legible. */
+ background:
+  repeating-linear-gradient(0deg,#87551b08 0 1px,transparent 1px 4px),
+  repeating-linear-gradient(90deg,#fff7dc33 0 1px,transparent 1px 5px),
+  radial-gradient(ellipse at 48% 42%,#fff5d8 0%,#fae8ba 58%,#e0b56d 100%);
+ border:clamp(7px,1.2vw,17px) solid transparent;
+ border-image:repeating-linear-gradient(138deg,#8b551d 0%,#bd873c 7%,#ffe3a0 13%,#d6a14d 19%,#9a6021 26%,#edc777 35%,#fff0b7 42%,#ad702a 49%) 12;
+ box-shadow:inset 0 0 0 2px #9b642b,inset 0 0 0 5px #f7d58e,inset 0 0 32px #9b642b19;
 }
 .reading-head{text-align:center;position:relative;padding:clamp(12px,3vh,30px) 38px 14px;border-bottom:1px solid #9f68384d}
 .reading-kicker{font:600 10px/1.5 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:#7b432b}
-#reading h2{font:700 clamp(27px,5vw,48px)/1.2 var(--serif);letter-spacing:.04em;color:#842d21;margin:7px 0 0}
+#reading h2{font:700 clamp(27px,5vw,48px)/1.2 var(--serif);letter-spacing:.04em;color:#80501c;margin:7px 0 0;text-shadow:0 1px #fff3cd}
+@supports(background-clip:text){#reading h2{background:linear-gradient(178deg,#774411 4%,#b17b2b 30%,#73400f 49%,#98621e 76%,#5e310e);background-clip:text;-webkit-background-clip:text;color:transparent;text-shadow:none}}
+.reading-head:after,.reading-foot:before{content:"";position:absolute;left:50%;width:44px;height:5px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#b78636,#f3d38a,#b78636,transparent);bottom:-3px}
+.reading-foot{position:relative}
+.reading-foot:before{top:-3px;bottom:auto}
+.reading-seal{box-shadow:0 0 0 1px #8f5720,0 2px 6px #82511b38}
 .reading-close{position:absolute;top:0;right:0;width:44px;height:44px;display:grid;place-items:center;border:1px solid #98613555;border-radius:50%;background:#fff2cf;color:#6b3524;font:400 26px/1 var(--sans)}
 .reading-close:hover{background:#f0d39b}
 #reading button:focus-visible{outline:2px solid #842d21;outline-offset:3px}
 .reading-body{min-height:0;overflow:auto;overscroll-behavior:contain;padding:clamp(16px,4vw,48px) clamp(3px,3vw,38px);display:flex;flex-direction:column}
-#reading p{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;font:600 clamp(22px,3.1vw,40px)/1.65 var(--serif);text-align:center;max-width:34ch;width:100%;margin:auto;color:#321e13}
-#reading p[data-length="long"]{font-size:clamp(19px,2.3vw,30px);max-width:45ch}
+#reading p{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;font:600 24px/1.42 var(--serif);text-align:center;max-width:1080px;width:100%;flex:none;margin:auto;color:#321e13;text-shadow:0 1px 0 #fff9e2;}
 .reading-foot{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;padding:14px 0 4px;border-top:1px solid #9f68384d}
 .reading-seal{display:grid;place-items:center;width:38px;height:38px;flex:none;border:3px double #e8b77c;border-radius:3px;background:#96372b;color:#ffdeb0;font:700 20px serif;transform:rotate(-6deg)}
 #reading form{display:flex;justify-content:center;margin:0}
@@ -102,11 +111,10 @@ body.reading-open{overflow:hidden}
 #reading .primary:hover{background:#70271e}
 @media(max-width:540px){
  #reading{width:90vw;height:90vh;height:90dvh;border-radius:8px}
- .reading-paper{padding:11px;border-left-width:7px;border-right-width:7px}
+ .reading-paper{padding:11px;border-width:7px}
  .reading-head{padding:15px 32px 12px}.reading-close{width:40px;height:40px}
  .reading-body{padding:20px 7px}
- #reading p{font-size:clamp(21px,5.8vw,28px);line-height:1.7}
- #reading p[data-length="long"]{font-size:clamp(19px,5.1vw,24px)}
+ #reading p{line-height:1.45}
  .reading-foot{gap:10px;padding-top:12px}
 }
 @media(max-height:450px){
@@ -234,7 +242,7 @@ Khâm thử!</textarea>
 <p id="status" role="status" aria-live="polite"></p>
 </section>
 </main>
-<footer>JUST4FUN · CHIẾU CHỈ 3D · v0.8.2</footer>
+<footer>JUST4FUN · CHIẾU CHỈ 3D · v0.8.3</footer>
 </div>
 <script type="module">
 const message=document.querySelector('#message'),count=document.querySelector('#count'),toggle=document.querySelector('#toggle'),status=document.querySelector('#status'),hint=document.querySelector('#hint'),fallback=document.querySelector('#fallback');
@@ -366,16 +374,58 @@ function sparkleBurst(){
 }
 const readButton=document.querySelector('#read'),reading=document.querySelector('#reading'),readingText=document.querySelector('#reading-text');
 const readingBody=document.querySelector('#reading-body');
+// Find the largest readable size that fits the actual rendered text box.
+// If even the accessible minimum does not fit, leave the body scrollable.
+function largestFittingFont(min,max,fits){
+ let low=min,high=Math.max(min,max),best=min;
+ while(low<=high){
+  const mid=Math.floor((low+high)/2);
+  if(fits(mid)){best=mid;low=mid+1;}else high=mid-1;
+ }
+ return best;
+}
+function fitReadingText(){
+ if(!reading.open||!readingBody.clientWidth||!readingBody.clientHeight)return;
+ const box=getComputedStyle(readingBody);
+ const availableHeight=readingBody.clientHeight-parseFloat(box.paddingTop)-parseFloat(box.paddingBottom);
+ const availableWidth=readingBody.clientWidth-parseFloat(box.paddingLeft)-parseFloat(box.paddingRight);
+ if(availableHeight<=0||availableWidth<=0)return;
+ const rootSize=parseFloat(getComputedStyle(document.documentElement).fontSize)||16;
+ const min=Math.ceil(rootSize*1.1875);
+ const max=Math.max(min,Math.floor(Math.min(rootSize*7.5,availableWidth*.29,availableHeight*.7)));
+ const previousScroll=readingBody.scrollTop;
+ const size=largestFittingFont(min,max,n=>{
+  readingText.style.fontSize=n+'px';
+  return readingText.scrollHeight<=availableHeight+1&&readingText.scrollWidth<=readingText.clientWidth+1;
+ });
+ readingText.style.fontSize=size+'px';
+ readingBody.scrollTop=previousScroll;
+}
+let readingFitFrame=0;
+function scheduleReadingFit(){
+ if(!reading.open||readingFitFrame)return;
+ readingFitFrame=requestAnimationFrame(()=>{readingFitFrame=0;fitReadingText();});
+}
+if(typeof ResizeObserver==='function'){
+ const readerObserver=new ResizeObserver(scheduleReadingFit);
+ readerObserver.observe(readingBody);
+}
+window.addEventListener('resize',scheduleReadingFit,{passive:true});
+window.visualViewport?.addEventListener('resize',scheduleReadingFit,{passive:true});
+if(document.fonts){
+ document.fonts.ready.then(scheduleReadingFit);
+ document.fonts.addEventListener?.('loadingdone',scheduleReadingFit);
+}
 function showFocusedScroll(){
  if(!opened||reading.open)return;
  focusPending=false;
  // Capture the actual on-screen position before entering the browser top layer.
  const origin=scrollScreenBounds();
  readingText.textContent=content();
- readingText.dataset.length=content().length>135?'long':'short';
  reading.showModal();
  document.body.classList.add('reading-open');
  readingBody.scrollTop=0;
+ fitReadingText();
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&typeof reading.animate==='function'){
   const dest=reading.getBoundingClientRect();
   const valid=origin&&origin.width>0&&origin.height>0&&dest.width>0&&dest.height>0;
@@ -405,6 +455,7 @@ reading.addEventListener('click',event=>{
 reading.addEventListener('close',()=>{
  if(reading.open)return;
  document.body.classList.remove('reading-open');
+ if(readingFitFrame){cancelAnimationFrame(readingFitFrame);readingFitFrame=0;}
  if(focusAnimation){focusAnimation.cancel();focusAnimation=null;}
  focusPending=false;
  // Return to the original ceremony and roll the paper back into the ruler's hand.
@@ -685,8 +736,11 @@ for(let i=0;i<32000;i++){b.fillStyle=rand()>.5?'rgba(88,53,17,.045)':'rgba(255,2
 for(let x=0;x<1200;x+=8){b.strokeStyle='rgba(112,72,29,.035)';b.beginPath();b.moveTo(x,0);b.lineTo(x+8,1440);b.stroke();}
 // Woven brocade bands, repeating cloud motifs and a softly shaded paper edge.
 for(const x of [0,1142]){
- b.fillStyle='#86372a';b.fillRect(x,0,58,1440);
- b.strokeStyle='#dfb674';b.lineWidth=2;b.strokeRect(x+8,0,42,1440);
+ const foil=b.createLinearGradient(x,0,x+58,0);
+ for(const [stop,color] of [[0,'#794317'],[.12,'#b47b30'],[.28,'#f6d88d'],[.42,'#a16823'],[.62,'#ffe6a3'],[.83,'#c28b39'],[1,'#86511e']])foil.addColorStop(stop,color);
+ b.fillStyle=foil;b.fillRect(x,0,58,1440);
+ for(let y=0;y<1440;y+=3){b.fillStyle=y%9===0?'#fff4c32b':'#6d3f141a';b.fillRect(x,y,58,1);}
+ b.strokeStyle='#87521f';b.lineWidth=2;b.strokeRect(x+8,0,42,1440);
  for(let y=0;y<1440;y+=48){
   b.beginPath();b.moveTo(x+29,y+4);b.lineTo(x+45,y+24);b.lineTo(x+29,y+44);b.lineTo(x+13,y+24);b.closePath();b.stroke();
   b.beginPath();b.arc(x+29,y+24,6,0,Math.PI*2);b.stroke();
@@ -733,12 +787,21 @@ function wrap(value,maxWidth){
 function paint(){
  ctx.drawImage(base,0,0);
  ctx.textAlign='center';ctx.textBaseline='middle';
- ctx.fillStyle='#74271d';ctx.font='700 79px '+SERIF;ctx.fillText('CHIẾU CHỈ',600,205);
+ const titleGold=ctx.createLinearGradient(0,150,0,250);
+ titleGold.addColorStop(0,'#694010');titleGold.addColorStop(.4,'#b17b2b');titleGold.addColorStop(.55,'#704111');titleGold.addColorStop(1,'#8a521b');
+ ctx.fillStyle=titleGold;ctx.font='700 79px '+SERIF;ctx.fillText('CHIẾU CHỈ',600,205);
  ctx.strokeStyle='#a26b37';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(230,272);ctx.lineTo(970,272);ctx.stroke();
- let size=106,lines=[];
- while(size>=22){ctx.font='600 '+size+'px '+SERIF;lines=wrap(content(),990);if(lines.length*size*1.47<=860||size===22)break;size=Math.max(22,size-3);}
+ const text=content();
+ const chosen=largestFittingFont(22,220,n=>{
+  ctx.font='600 '+n+'px '+SERIF;
+  const trial=wrap(text,990);
+  return trial.length*n*1.4<=860&&trial.every(line=>ctx.measureText(line).width<=990);
+ });
+ let size=chosen;
+ ctx.font='600 '+size+'px '+SERIF;
+ const lines=wrap(text,990);
  // Explicit blank lines can exceed the page even at the smallest size.
- const step=Math.min(size*1.47,860/Math.max(lines.length,1));
+ const step=Math.min(size*1.4,860/Math.max(lines.length,1));
  if(step<size){size=Math.max(2,step*.8);ctx.font='600 '+size+'px '+SERIF;}
  ctx.fillStyle='#2e1a10';let y=730-(lines.length-1)*step/2;
  for(const line of lines){ctx.fillText(line,600,y,990);y+=step;}
