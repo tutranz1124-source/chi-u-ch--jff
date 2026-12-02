@@ -79,7 +79,7 @@ body{background-image:radial-gradient(ellipse at 30% 35%,#55291f 0,#271416 48%,#
 #royal-photo,#royal-hand{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;user-select:none}
 #royal-photo{z-index:0}
 #scene{z-index:1}
-#royal-hand{z-index:2;clip-path:polygon(78.3% 28.3%,80.0% 28.3%,81.1% 28.8%,82.1% 28.5%,83.3% 29.0%,84.1% 29.3%,85.5% 30.0%,85.8% 31.1%,85.1% 32.2%,83.6% 32.7%,82.0% 32.7%,80.3% 32.0%,78.4% 31.5%,76.9% 31.0%,76.9% 30.2%,77.7% 29.9%)}
+#royal-hand{z-index:2;clip-path:polygon(78.4% 28.4%,79.6% 28.4%,80.5% 28.8%,81.4% 28.5%,82.3% 28.5%,83.1% 29.0%,84.0% 29.1%,85.0% 29.7%,85.8% 30.4%,85.6% 31.5%,85.1% 32.5%,84.2% 33.0%,83.2% 32.4%,82.3% 32.4%,81.2% 32.1%,80.2% 31.9%,79.3% 31.6%,78.3% 31.3%,77.2% 31.0%,76.9% 30.3%,77.2% 29.9%,78.0% 29.8%)}
 .stage.photo-mode #portrait-view{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden}
 .stage.photo-mode{background:radial-gradient(ellipse at center,#473026,#170d10 75%);height:clamp(520px,84svh,900px)}
 .stage.photo-mode .stage-top,.stage.photo-mode .sound,.stage.photo-mode .stage-bottom,.stage.photo-mode .stage-note{z-index:3}
@@ -237,7 +237,7 @@ const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.1/build/three
 // The same still image is composited below and above the real 3D scroll.
 // The second layer masks the fingers so the roller appears held, not pasted on.
 const portraitView=document.querySelector('#portrait-view'),photo=document.querySelector('#royal-photo'),hand=document.querySelector('#royal-hand');
-const photoUrl=new URL('./royal-portrait.webp',document.baseURI).href;
+const photoUrl=new URL('./royal-portrait.webp?v=1',document.baseURI).href;
 let photoMode=false;
 photo.src=photoUrl;
 try{
@@ -248,7 +248,7 @@ try{
 }catch(error){console.info('Portrait asset unavailable; using geometric ruler fallback.');}
 function fitPortrait(){
  if(!photoMode)return;
- const {width,height}=stageFrame.getBoundingClientRect();
+ const width=stageFrame.clientWidth,height=stageFrame.clientHeight;
  const w=Math.min(width,height*2/3);
  portraitView.style.width=w+'px';portraitView.style.height=w*1.5+'px';
 }
@@ -553,13 +553,18 @@ function shape(p){
  const length=MIN+(H-MIN)*p,r=Math.sqrt(.225**2+(.48**2-.225**2)*(1-p));
  setRadius(bottom,r);bottom.group.position.y=-length;shadow.scale.set(6.7,1.9+length,1);
  // Arc length divided by the average radius gives a natural changing angular velocity.
- bottom.group.rotation.x=(length-MIN)/((.48+r)*.5);
+ bottom.group.rotation.x=-(length-MIN)/((.48+r)*.5);
  // Fixed upper rod, no sliding out of the ruler's hand.
  if(photoMode){
   // Portrait dimensions are calibrated to 1024 x 1536.
   // Local -Y rotates down-left while the upper rod stays fixed under the fingers.
-  scroll.scale.setScalar(.56);scroll.position.set(1.39,1.73,1.10);
-  scroll.rotation.set(-.04,.03,-.19);
+  // Anchor the actual grip point on the upper rod to the portrait fist.
+  // Orthographic portrait spans 6 x 9 world units, so calibration is resolution-independent.
+  const grip=new THREE.Vector3(6*(834/1024-.5),9*(.5-480/1536),1.10);
+  scroll.scale.setScalar(.66);
+  scroll.rotation.set(0,0,-.23);
+  const gripOffset=new THREE.Vector3(1.20,0,0).multiplyScalar(.66).applyEuler(scroll.rotation);
+  scroll.position.copy(grip.sub(gripOffset));
   shadow.visible=false;
  }else{
   scroll.scale.setScalar(.84);scroll.position.set(1.16,1.62,1.10);scroll.rotation.set(0,0,0);
@@ -582,7 +587,7 @@ function render(now){
  raf=0;
  const dt=previous?Math.min((now-previous)/1000,.05):1/60;previous=now;
  if(progress!==target){
-  const delta=target-progress,step=dt/(target===1?1.95:1.4);
+  const delta=target-progress,step=dt/(target===1?2.1:1.4);
   progress=reduced.matches||Math.abs(delta)<=step?target:progress+Math.sign(delta)*step;
   const p=progress*progress*(3-2*progress);shape(p);dirty=true;
  }
@@ -606,7 +611,10 @@ renderer.domElement.addEventListener('click',event=>{
  const rect=renderer.domElement.getBoundingClientRect();
  pointer.set((event.clientX-rect.left)/rect.width*2-1,-(event.clientY-rect.top)/rect.height*2+1);
  ray.setFromCamera(pointer,camera);
- if(ray.intersectObject([scroll,royal],true).length)flip();
+ const hit=ray.intersectObject([scroll,royal],true).length>0;
+ // The raised hand remains an easy touch target even when the closed roll is small.
+ const u=(event.clientX-rect.left)/rect.width,v=(event.clientY-rect.top)/rect.height;
+ if(hit||(photoMode&&u>.70&&u<.91&&v>.25&&v<.38))flip();
 });
 shape(0);resize();toggle.disabled=false;hint.disabled=false;
 renderer.domElement.addEventListener('webglcontextlost',event=>{
