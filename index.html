@@ -70,6 +70,10 @@ body{background-image:radial-gradient(ellipse at 30% 35%,#55291f 0,#271416 48%,#
 .stage-note{position:absolute;left:28px;bottom:30px;color:#b99b75;font-size:10px;pointer-events:none}
 .receiver .stage-note{display:none}
 @media(max-width:790px){.sound{top:18px;right:18px;padding:8px 10px}.stage-top strong{font-size:13px}.stage-note{display:none}.stage-top{top:18px;left:19px}}
+.stage-bottom{gap:8px;align-items:center}.stage-bottom #read{pointer-events:auto;background:#211418df;min-height:42px}
+#reading{width:min(90vw,480px);max-height:85svh;overflow:auto;border:3px double #9b632b;border-radius:10px;background:#f4dfaa;color:#56291d;padding:28px;font-family:var(--serif);box-shadow:0 18px 100px #0008}
+#reading::backdrop{background:#140b0bd9}#reading h2{color:#8e3327;text-align:center;margin-top:0}
+#reading p{white-space:pre-wrap;overflow-wrap:anywhere;color:#56291d;font:500 17px/1.8 var(--serif);margin-bottom:22px}
 </style>
 </head>
 <body>
@@ -87,10 +91,11 @@ body{background-image:radial-gradient(ellipse at 30% 35%,#55291f 0,#271416 48%,#
 <div class="stage-glow"></div>
 <div id="scene"></div>
 <div id="fallback" hidden></div>
-<div class="stage-top eyebrow"><span>Ngự chiếu</span><strong id="ceremony">Chờ khai chỉ</strong></div>
+<div class="stage-top eyebrow"><span>Ngự chiếu</span><strong id="ceremony">Bệ hạ đang chờ</strong></div>
 <button class="sound" id="sound" type="button" aria-label="Âm thanh nghi lễ" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="sound-wave" d="M15 9q3 3 0 6m3-9q6 6 0 12"/><path class="mute-line" d="m16 9 5 6m0-6-5 6"/></svg><span id="sound-label">Âm thanh</span></button>
 <div class="stage-note">Chạm để mở · Chạm lại để thu chiếu</div>
-<div class="stage-bottom"><button id="hint" type="button" disabled>Chạm vào chiếu để khai chỉ</button></div>
+<div class="stage-bottom"><button id="hint" type="button" disabled>Chạm vào chiếu để khai chỉ</button><button id="read" type="button" class="quiet" hidden>Đọc chiếu</button></div>
+<dialog id="reading" aria-labelledby="read-title"><h2 id="read-title">Chiếu chỉ</h2><p id="reading-text"></p><form method="dialog"><button class="primary">Thu lại</button></form></dialog>
 </section>
 <section class="panel" aria-labelledby="heading">
 <div class="eyebrow">Soạn chiếu</div>
@@ -192,6 +197,8 @@ mode.addEventListener('click',()=>viewMode(!receiver));
 viewMode(receiver);
 let redraw=()=>{}, setOpen=()=>{}, opened=false;
 const content=()=>message.value.trim()||defaultText;
+const readButton=document.querySelector('#read'),reading=document.querySelector('#reading'),readingText=document.querySelector('#reading-text');
+readButton.addEventListener('click',()=>{readingText.textContent=content();reading.showModal();});
 function refresh(){count.textContent=message.value.length+' / '+MAX;redraw();}
 function matchPreset(){preset.value=Array.from(preset.options).some(o=>o.value===message.value)?message.value:'';}
 message.addEventListener('input',()=>{matchPreset();refresh();});
@@ -200,7 +207,7 @@ matchPreset();
 function flip(){
  opened=!opened;toggle.setAttribute('aria-pressed',String(opened));hint.setAttribute('aria-pressed',String(opened));
  toggle.textContent=opened?'Thu chiếu · Cuộn lại':'Khai chỉ · Mở chiếu';hint.textContent=opened?'Thu chiếu · Cuộn lại':'Khai chỉ · Mở chiếu';
- stageFrame.classList.toggle('is-open',opened);ceremony.textContent=opened?'Chiếu đã ban':'Chờ khai chỉ';
+ readButton.hidden=!opened;stageFrame.classList.toggle('is-open',opened);ceremony.textContent=opened?'Bệ hạ đã ban chiếu':'Bệ hạ đang chờ';
  if(opened)void gong();
  setOpen(opened);
 }
@@ -249,6 +256,149 @@ for(let i=0;i<256;i++){rc.fillStyle=i%19===0?'rgba(119,69,27,.20)':'rgba(255,240
 const rollTexture=new THREE.CanvasTexture(rollCanvas);rollTexture.colorSpace=THREE.SRGBColorSpace;
 const rolledMat=new THREE.MeshStandardMaterial({map:rollTexture,bumpMap:rollTexture,bumpScale:.025,roughness:.84});
 const W=4.16,H=5.25,MIN=.72;
+// A fully geometric, stylized ruler inspired by the reference portrait.
+// The upper roller remains fixed in his hand as the lower roller descends.
+const royal=new THREE.Group();royal.position.set(-1.77,0,-.24);scene.add(royal);
+const mat=(color,roughness=.8,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const skin=mat(0xc58b62,.65),skinShade=mat(0x975d43,.75),hair=mat(0x302323),beard=mat(0xe0d5bd,.9),beardShade=mat(0xb9ad99,.9);
+const navy=mat(0x183d4d,.94),navyLight=mat(0x315969,.93),red=mat(0x873c2a,.89),redDark=mat(0x502a25,.88),cream=mat(0xc6b99c,.96),fur=mat(0xd4b98c,.98),throneWood=mat(0x42261c,.72),throneEdge=mat(0x805034,.65),ruby=mat(0xa62531,.24,.25),jade=mat(0x28846c,.3,.15),white=mat(0xf8e9d5,.55),iris=mat(0x3b2419,.38),black=mat(0x191415,.46);
+const ballGeo=new THREE.SphereGeometry(1,24,16);
+function ell(parent,m,x,y,z,sx,sy,sz,rot=0){
+ const o=new THREE.Mesh(ballGeo,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.rotation.z=rot;parent.add(o);return o;
+}
+function block(parent,m,x,y,z,w,h,d){
+ const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);parent.add(o);return o;
+}
+function rod(parent,m,a,b,r1,r2=r1){
+ const start=new THREE.Vector3(...a),end=new THREE.Vector3(...b),dir=end.clone().sub(start);
+ const o=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,dir.length(),18),m);
+ o.position.copy(start.add(end).multiplyScalar(.5));o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());parent.add(o);return o;
+}
+function stroke(parent,m,points,r=.025){
+ const curve=new THREE.CatmullRomCurve3(points.map(v=>new THREE.Vector3(...v)));
+ const o=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(8,points.length*4),r,7,false),m);parent.add(o);return o;
+}
+function disk(parent,m,x,y,z,r,depth){
+ const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,depth,48),m);o.rotation.x=Math.PI/2;o.position.set(x,y,z);parent.add(o);return o;
+}
+function ringFace(parent,m,x,y,z,r,t=.018){
+ const o=new THREE.Mesh(new THREE.TorusGeometry(r,t,8,48),m);o.position.set(x,y,z);parent.add(o);return o;
+}
+// Carved throne and bronze-drum-inspired circular backrest.
+block(royal,throneWood,0,-1.65,-.7,2.42,2.38,.45);
+block(royal,throneEdge,0,-.91,-.45,2.4,.24,1.18);
+block(royal,throneWood,0,.36,-.84,2.22,2.55,.38);
+for(const sign of [-1,1]){
+ block(royal,throneEdge,sign*1.24,.1,-.66,.4,2.98,.58);
+ block(royal,throneWood,sign*1.24,-1.77,-.15,.44,2.28,.88);
+ block(royal,throneEdge,sign*1.24,-.58,.08,.56,.29,1.13);
+ block(royal,throneEdge,sign*1.24,.89,-.35,.53,.58,.55);
+ const x=sign*1.24,z=-.04,y=.89;
+ stroke(royal,throneWood,[[x-.17,y-.16,z],[x-.17,y+.16,z],[x+.17,y+.16,z],[x+.17,y-.07,z],[x-.05,y-.07,z],[x-.05,y+.04,z],[x+.06,y+.04,z]],.025);
+}
+disk(royal,throneWood,0,1.44,-.78,1.23,.23);
+ringFace(royal,throneEdge,0,1.44,-.64,1.12,.045);
+ringFace(royal,darkGold,0,1.44,-.63,.95,.018);
+ringFace(royal,throneEdge,0,1.44,-.63,.69,.025);
+for(let i=0;i<16;i++){
+ const a=i*Math.PI/8,pt=(r,t)=>[Math.cos(t)*r,1.44+Math.sin(t)*r,-.62];
+ stroke(royal,throneEdge,[pt(.74,a-.11),pt(1.07,a),pt(.74,a+.11)],.018);
+}
+// Seated figure: blue embroidered tunic, red mantle, cream sash and golden belt.
+ell(royal,navy,0,-.34,.03,.91,1.13,.52);
+ell(royal,redDark,0,-.93,-.13,1.04,.58,.56);
+for(const sign of [-1,1]){
+ ell(royal,red,sign*.77,-.32,-.13,.43,1.01,.55,sign*.16);
+ ell(royal,navy,sign*.48,-1.18,.5,.48,.49,.75,sign*.08);
+ ell(royal,navy,sign*.54,-1.94,.69,.37,.79,.36,sign*.03);
+ ell(royal,gold,sign*.54,-2.1,.86,.28,.43,.24);
+ for(let i=0;i<3;i++)ell(royal,darkGold,sign*.54,-1.87-i*.15,1.04,.24,.023,.035);
+ ell(royal,skinShade,sign*.56,-2.55,.91,.29,.17,.44);
+ ell(royal,throneWood,sign*.56,-2.65,.91,.31,.075,.45);
+ rod(royal,darkGold,[sign*.79,-2.49,1.13],[sign*.34,-2.49,1.13],.05);
+}
+ell(royal,cream,-.44,-1.4,1.01,.38,.72,.12,-.18);
+for(let j=0;j<5;j++){
+ const y=-.97-j*.22,x=-.46-(j-2)*.025;
+ stroke(royal,throneEdge,[[x-.12,y,1.13],[x,y+.09,1.14],[x+.12,y,1.13],[x,y-.09,1.14],[x-.12,y,1.13]],.012);
+}
+ell(royal,navyLight,.27,-1.49,1.03,.51,.67,.12);
+for(let j=0;j<5;j++){
+ const x=-.11+j*.18;
+ stroke(royal,gold,[[x,-1.87,1.14],[x+.07,-1.96,1.14],[x+.14,-1.87,1.14]],.012);
+ rod(royal,cream,[x,-2.05,1.09],[x,-2.24,1.08],.028,.019);
+}
+ell(royal,throneWood,0,-.8,.5,.87,.22,.19);
+for(let j=-2;j<=2;j++){
+ const x=j*.29,r=j===0?.19:.135;
+ disk(royal,gold,x,-.8,.69,r,.065);ringFace(royal,darkGold,x,-.8,.73,r*.72,.014);
+}
+for(const sign of [-1,1]){
+ stroke(royal,gold,[[sign*.42,.45,.48],[sign*.29,.07,.56],[sign*.22,-.59,.56]],.025);
+ for(let j=0;j<4;j++)ell(royal,fur,sign*(.28+j*.15),.63-j*.047,.28,.24,.14,.22,sign*-.45);
+}
+// Neck and head; deliberately stylized, not an exact facial reconstruction.
+ell(royal,skin,0,.74,.12,.21,.32,.23);
+ell(royal,hair,0,1.31,.07,.49,.65,.43);
+ell(royal,skin,0,1.27,.31,.45,.53,.36);
+for(const sign of [-1,1]){
+ ell(royal,skin,sign*.46,1.25,.24,.10,.17,.11);
+ ell(royal,skinShade,sign*.49,1.26,.32,.04,.09,.035);
+ ell(royal,skinShade,sign*.20,1.34,.592,.145,.08,.037,sign*-.04);
+ ell(royal,white,sign*.20,1.34,.619,.115,.049,.026);
+ ell(royal,iris,sign*.19,1.34,.641,.043,.046,.018);
+ ell(royal,black,sign*.19,1.34,.652,.022,.029,.01);
+ ell(royal,white,sign*.19-.013,1.358,.662,.01,.01,.005);
+ stroke(royal,hair,[[sign*.08,1.465,.63],[sign*.20,1.495,.637],[sign*.33,1.46,.59]],.033);
+}
+ell(royal,skin,0,1.23,.65,.092,.155,.10);
+ell(royal,skin,0,1.13,.70,.135,.065,.09);
+ell(royal,skinShade,0,1.015,.61,.13,.025,.025);
+// White moustache and long tapered beard with individually curved locks.
+for(const sign of [-1,1]){
+ ell(royal,beard,sign*.14,1.055,.64,.19,.065,.085,sign*-.35);
+ stroke(royal,beard,[[sign*.05,1.075,.72],[sign*.21,1.02,.72],[sign*.26,.90,.66]],.048);
+}
+ell(royal,beard,0,.70,.54,.32,.39,.17);
+for(let i=0;i<11;i++){
+ const x=(i-5)*.049,tip=x*.34;
+ stroke(royal,i%3===0?beardShade:beard,[[x,.96,.66],[x*1.04,.70,.72],[x*.72,.42,.67],[tip,.16+Math.abs(x)*.55,.51]],.043);
+}
+// Feather crown, alternating ivory and rust-colored tips.
+ell(royal,gold,0,1.72,.21,.53,.18,.43);
+for(let i=0;i<7;i++){
+ const a=(i-3)*.25,dx=Math.sin(a),dy=Math.cos(a),len=1.02-Math.abs(i-3)*.105;
+ const feather=new THREE.Group();feather.position.set(dx*.20,1.73,.17);feather.rotation.z=-a;royal.add(feather);
+ ell(feather,cream,0,len*.45,0,.13,len*.50,.045);
+ ell(feather,red,0,len*.80,.012,.09,len*.21,.042);
+ rod(feather,gold,[0,.04,.052],[0,len*.94,.052],.012,.005);
+ for(let j=1;j<=5;j++){
+  const y=j*len*.12;
+  for(const sign of [-1,1])stroke(feather,throneEdge,[[0,y,.05],[sign*.065,y+len*.09,.047]],.007);
+ }
+}
+for(let j=-2;j<=2;j++){
+ const x=j*.18,y=1.76+(.08-Math.abs(j)*.028),z=.57-Math.abs(j)*.027;
+ ell(royal,gold,x,y,z,.105,.135,.05);
+ ell(royal,j%2===0?ruby:jade,x,y,z+.04,.075,j===0?.105:.077,.04);
+}
+// Resting arm and raised arm. The raised hand wraps the actual scroll roller.
+rod(royal,red,[-.72,.27,.14],[-1.11,-.34,.36],.29,.25);
+rod(royal,navy,[-1.11,-.34,.36],[-.91,-.52,.78],.24,.18);
+rod(royal,gold,[-1.01,-.46,.62],[-.91,-.52,.79],.19,.18);
+ell(royal,skin,-.86,-.62,.86,.18,.21,.14);
+for(let j=0;j<4;j++)ell(royal,skin,-1.0+j*.08,-.77,.87,.045,.13,.06);
+rod(royal,red,[.67,.31,.16],[1.18,.54,.48],.3,.24);
+rod(royal,navy,[1.18,.54,.48],[1.59,1.48,1.32],.23,.16);
+rod(royal,gold,[1.49,1.26,1.12],[1.60,1.49,1.32],.19,.17);
+// Keep these grip coordinates synchronized with the fixed roller anchor below.
+ell(royal,skin,1.67,1.68,1.46,.20,.22,.14);
+for(let j=0;j<4;j++){
+ const x=1.51+j*.09;
+ stroke(royal,skin,[[x,1.76,1.43],[x,1.76,1.61],[x,1.63,1.70],[x,1.54,1.63]],.047);
+}
+ell(royal,skin,1.84,1.63,1.55,.076,.13,.082,-.45);
+
 const paperCanvas=document.createElement('canvas');paperCanvas.width=1200;paperCanvas.height=1440;
 const ctx=paperCanvas.getContext('2d');
 const SERIF='"Noto Serif", Georgia, "Times New Roman", serif';
@@ -369,7 +519,9 @@ function shape(p){
  setRadius(bottom,r);bottom.group.position.y=-length;shadow.scale.set(6.7,1.9+length,1);
  // Arc length divided by the average radius gives a natural changing angular velocity.
  bottom.group.rotation.x=(length-MIN)/((.48+r)*.5);
- scroll.position.y=length/2;scroll.rotation.set(-.16+.10*p,-.32+.24*p,.075*(1-p)+.009);
+ // Fixed upper rod, no sliding out of the ruler's hand.
+ scroll.scale.setScalar(.84);scroll.position.set(1.16,1.62,1.10);scroll.rotation.set(0,0,0);
+ shadow.position.set(-.05,-.25,-1.34);shadow.scale.set(9.5,6.6,1);
  // The UV range grows as the paper unrolls: the printed text is revealed, not stretched.
  for(let j=0;j<=NY;j++){
   const t=j/NY,d=t*length;
@@ -400,7 +552,7 @@ if(document.fonts){Promise.all([document.fonts.load('600 68px '+SERIF,'CHIẾU C
 setOpen=value=>{target=value?1:0;requestRender();};
 function resize(){
  const {width,height}=stage.getBoundingClientRect();if(!width||!height)return;
- const aspect=width/height,v=Math.max(7.1,6.4/aspect);
+ const aspect=width/height,v=Math.max(6.85,7.6/aspect);
  camera.left=-v*aspect/2;camera.right=v*aspect/2;camera.top=v/2;camera.bottom=-v/2;camera.updateProjectionMatrix();
  renderer.setSize(width,height,false);requestRender();
 }
@@ -410,7 +562,7 @@ renderer.domElement.addEventListener('click',event=>{
  const rect=renderer.domElement.getBoundingClientRect();
  pointer.set((event.clientX-rect.left)/rect.width*2-1,-(event.clientY-rect.top)/rect.height*2+1);
  ray.setFromCamera(pointer,camera);
- if(ray.intersectObject(scroll,true).length)flip();
+ if(ray.intersectObject([scroll,royal],true).length)flip();
 });
 shape(0);resize();toggle.disabled=false;hint.disabled=false;
 renderer.domElement.addEventListener('webglcontextlost',event=>{
