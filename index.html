@@ -74,6 +74,20 @@ body{background-image:radial-gradient(ellipse at 30% 35%,#55291f 0,#271416 48%,#
 #reading{width:min(90vw,480px);max-height:85svh;overflow:auto;border:3px double #9b632b;border-radius:10px;background:#f4dfaa;color:#56291d;padding:28px;font-family:var(--serif);box-shadow:0 18px 100px #0008}
 #reading::backdrop{background:#140b0bd9}#reading h2{color:#8e3327;text-align:center;margin-top:0}
 #reading p{white-space:pre-wrap;overflow-wrap:anywhere;color:#56291d;font:500 17px/1.8 var(--serif);margin-bottom:22px}
+
+#portrait-view{position:absolute;inset:0}
+#royal-photo,#royal-hand{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;user-select:none}
+#royal-photo{z-index:0}
+#scene{z-index:1}
+#royal-hand{z-index:2;clip-path:polygon(78.3% 28.3%,80.0% 28.3%,81.1% 28.8%,82.1% 28.5%,83.3% 29.0%,84.1% 29.3%,85.5% 30.0%,85.8% 31.1%,85.1% 32.2%,83.6% 32.7%,82.0% 32.7%,80.3% 32.0%,78.4% 31.5%,76.9% 31.0%,76.9% 30.2%,77.7% 29.9%)}
+.stage.photo-mode #portrait-view{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden}
+.stage.photo-mode{background:radial-gradient(ellipse at center,#473026,#170d10 75%);height:clamp(520px,84svh,900px)}
+.stage.photo-mode .stage-top,.stage.photo-mode .sound,.stage.photo-mode .stage-bottom,.stage.photo-mode .stage-note{z-index:3}
+.stage.photo-mode .stage-top{padding:7px 10px;border-radius:7px;background:#1b1214b8}
+.stage.photo-mode .stage-note{display:none}
+.stage.photo-mode .stage-glow{display:none}
+.receiver .stage.photo-mode{height:clamp(500px,83svh,900px)}
+@media(max-width:790px){.stage.photo-mode,.receiver .stage.photo-mode{height: min(145vw,77svh);min-height:400px}.stage.photo-mode .stage-top{top:12px;left:12px}.stage.photo-mode .sound{top:12px;right:12px}.stage.photo-mode .stage-bottom{bottom:12px}}
 </style>
 </head>
 <body>
@@ -89,7 +103,7 @@ body{background-image:radial-gradient(ellipse at 30% 35%,#55291f 0,#271416 48%,#
 <path d="M110 210q35-32 70 0t70 0m-155 8q50 30 100 0m355 364q35-32 70 0t70 0m-155 8q50 30 100 0" stroke-opacity=".65"/>
 </g></svg>
 <div class="stage-glow"></div>
-<div id="scene"></div>
+<div id="portrait-view"><img id="royal-photo" alt="" aria-hidden="true" hidden><div id="scene"></div><img id="royal-hand" alt="" aria-hidden="true" hidden></div>
 <div id="fallback" hidden></div>
 <div class="stage-top eyebrow"><span>Ngự chiếu</span><strong id="ceremony">Bệ hạ đang chờ</strong></div>
 <button class="sound" id="sound" type="button" aria-label="Âm thanh nghi lễ" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="sound-wave" d="M15 9q3 3 0 6m3-9q6 6 0 12"/><path class="mute-line" d="m16 9 5 6m0-6-5 6"/></svg><span id="sound-label">Âm thanh</span></button>
@@ -220,6 +234,25 @@ document.querySelector('#share').addEventListener('click',async()=>{
 refresh();
 try{
 const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js');
+// The same still image is composited below and above the real 3D scroll.
+// The second layer masks the fingers so the roller appears held, not pasted on.
+const portraitView=document.querySelector('#portrait-view'),photo=document.querySelector('#royal-photo'),hand=document.querySelector('#royal-hand');
+const photoUrl=new URL('./royal-portrait.webp',document.baseURI).href;
+let photoMode=false;
+photo.src=photoUrl;
+try{
+ await photo.decode();
+ if(photo.naturalWidth>0&&Math.abs(photo.naturalWidth/photo.naturalHeight-2/3)<.02){
+  photoMode=true;photo.hidden=false;hand.src=photoUrl;hand.hidden=false;stageFrame.classList.add('photo-mode');
+ }
+}catch(error){console.info('Portrait asset unavailable; using geometric ruler fallback.');}
+function fitPortrait(){
+ if(!photoMode)return;
+ const {width,height}=stageFrame.getBoundingClientRect();
+ const w=Math.min(width,height*2/3);
+ portraitView.style.width=w+'px';portraitView.style.height=w*1.5+'px';
+}
+fitPortrait();
 const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
 renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -259,6 +292,7 @@ const W=4.16,H=5.25,MIN=.72;
 // A fully geometric, stylized ruler inspired by the reference portrait.
 // The upper roller remains fixed in his hand as the lower roller descends.
 const royal=new THREE.Group();royal.position.set(-1.77,0,-.24);scene.add(royal);
+if(!photoMode){
 const mat=(color,roughness=.8,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
 const skin=mat(0xc58b62,.65),skinShade=mat(0x975d43,.75),hair=mat(0x302323),beard=mat(0xe0d5bd,.9),beardShade=mat(0xb9ad99,.9);
 const navy=mat(0x183d4d,.94),navyLight=mat(0x315969,.93),red=mat(0x873c2a,.89),redDark=mat(0x502a25,.88),cream=mat(0xc6b99c,.96),fur=mat(0xd4b98c,.98),throneWood=mat(0x42261c,.72),throneEdge=mat(0x805034,.65),ruby=mat(0xa62531,.24,.25),jade=mat(0x28846c,.3,.15),white=mat(0xf8e9d5,.55),iris=mat(0x3b2419,.38),black=mat(0x191415,.46);
@@ -398,6 +432,7 @@ for(let j=0;j<4;j++){
  stroke(royal,skin,[[x,1.76,1.43],[x,1.76,1.61],[x,1.63,1.70],[x,1.54,1.63]],.047);
 }
 ell(royal,skin,1.84,1.63,1.55,.076,.13,.082,-.45);
+}
 
 const paperCanvas=document.createElement('canvas');paperCanvas.width=1200;paperCanvas.height=1440;
 const ctx=paperCanvas.getContext('2d');
@@ -520,8 +555,16 @@ function shape(p){
  // Arc length divided by the average radius gives a natural changing angular velocity.
  bottom.group.rotation.x=(length-MIN)/((.48+r)*.5);
  // Fixed upper rod, no sliding out of the ruler's hand.
- scroll.scale.setScalar(.84);scroll.position.set(1.16,1.62,1.10);scroll.rotation.set(0,0,0);
- shadow.position.set(-.05,-.25,-1.34);shadow.scale.set(9.5,6.6,1);
+ if(photoMode){
+  // Portrait dimensions are calibrated to 1024 x 1536.
+  // Local -Y rotates down-left while the upper rod stays fixed under the fingers.
+  scroll.scale.setScalar(.56);scroll.position.set(1.39,1.73,1.10);
+  scroll.rotation.set(-.04,.03,-.19);
+  shadow.visible=false;
+ }else{
+  scroll.scale.setScalar(.84);scroll.position.set(1.16,1.62,1.10);scroll.rotation.set(0,0,0);
+  shadow.position.set(-.05,-.25,-1.34);shadow.scale.set(9.5,6.6,1);
+ }
  // The UV range grows as the paper unrolls: the printed text is revealed, not stretched.
  for(let j=0;j<=NY;j++){
   const t=j/NY,d=t*length;
@@ -551,12 +594,13 @@ redraw=()=>{paint();requestRender();};
 if(document.fonts){Promise.all([document.fonts.load('600 68px '+SERIF,'CHIẾU CHỈ'),document.fonts.load('500 60px '+SERIF,content()+' ăâđêôơư Ắ Ệ Ữ')]).then(()=>redraw()).catch(()=>{});}
 setOpen=value=>{target=value?1:0;requestRender();};
 function resize(){
+ fitPortrait();
  const {width,height}=stage.getBoundingClientRect();if(!width||!height)return;
- const aspect=width/height,v=Math.max(6.85,7.6/aspect);
+ const aspect=width/height,v=photoMode?6/aspect:Math.max(6.85,7.6/aspect);
  camera.left=-v*aspect/2;camera.right=v*aspect/2;camera.top=v/2;camera.bottom=-v/2;camera.updateProjectionMatrix();
  renderer.setSize(width,height,false);requestRender();
 }
-const observer=new ResizeObserver(resize);observer.observe(stage);
+const observer=new ResizeObserver(resize);observer.observe(stageFrame);
 const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();
 renderer.domElement.addEventListener('click',event=>{
  const rect=renderer.domElement.getBoundingClientRect();
