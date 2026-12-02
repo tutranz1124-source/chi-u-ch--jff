@@ -9,136 +9,93 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Serif:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--gold:#e8c58a;--muted:#bba99a;--ink:#f9edde;--line:#d9b57c29;--serif:"Noto Serif",Georgia,"Times New Roman",serif;--sans:"Be Vietnam Pro",system-ui,sans-serif}
+:root{color-scheme:dark;--bg:#171211;--surface:#211b18;--line:#b6945938;--gold:#efce94;--muted:#c3b3a2;--ink:#f8eee1;--serif:"Noto Serif",Georgia,serif;--sans:"Be Vietnam Pro",system-ui,sans-serif}
 *{box-sizing:border-box}
-body{margin:0;min-height:100svh;font-family:var(--sans);color:var(--ink);background:#170e10;background-image:radial-gradient(ellipse at 33% 42%,#53271c 0,#291719 44%,#140d10 82%)}
-button,textarea,select{font:inherit}button{cursor:pointer}
-button:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
-.shell{max-width:1440px;margin:auto;padding:24px clamp(18px,4vw,64px)}
-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:18px;gap:12px}
-.brand{display:flex;align-items:center;gap:12px;font-family:var(--serif);font-size:20px;font-weight:600;letter-spacing:.025em}
-.seal{display:grid;place-items:center;color:#f5dbac;border:3px double #e2b674;border-radius:5px;background:#8d302a;width:39px;height:39px;font-size:21px;transform:rotate(-5deg)}
-.eyebrow{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:600}
-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(310px,360px);gap:clamp(18px,3vw,44px);align-items:center;min-height:calc(100svh - 150px);padding:24px 0}
-.stage{min-width:0;position:relative;height:clamp(460px,75svh,820px);overflow:hidden;isolation:isolate;border:1px solid var(--line);border-radius:22px;background:radial-gradient(ellipse at 50% 43%,#985d3130,transparent 63%),#160e102e}
-.stage:before{content:"";position:absolute;inset:14px;border:1px solid #e9c48e16;border-radius:12px;pointer-events:none;z-index:-1;background:repeating-radial-gradient(ellipse at 50% 50%,transparent 0 39px,#d4a36508 40px 41px,transparent 42px 76px)}
-#scene{position:absolute;inset:0}
-#scene canvas{width:100%;height:100%;display:block;touch-action:pan-y;cursor:pointer}
-.stage-top{position:absolute;top:28px;left:30px;pointer-events:none}
-.stage-bottom{position:absolute;bottom:25px;left:20px;right:20px;display:flex;justify-content:center;pointer-events:none}
-#hint{pointer-events:auto;cursor:pointer;font-family:var(--sans);padding:9px 15px;border-radius:30px;background:#1e1215d9;border:1px solid var(--line);font-size:11px;color:#eed3a5;text-align:center}
-.panel{padding:28px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(160deg,#332022,#211417);box-shadow:0 24px 80px #0003}
-h1{font-family:var(--serif);font-size:clamp(29px,3vw,39px);line-height:1.24;font-weight:600;color:#f2d5a2;margin:12px 0}
-p{color:var(--muted);line-height:1.7;font-size:13px;margin:9px 0}
-label{display:block;font-size:12px;font-weight:600;color:#efdfca;margin:20px 0 9px}
-textarea,select{width:100%;padding:12px 13px;border:1px solid #a37d535c;background:#170e11;border-radius:9px;color:var(--ink);font-size:13px;line-height:1.75}
-textarea{resize:vertical;min-height:142px;max-height:300px}
-textarea::placeholder{color:#a48d83}
-.counter{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin:7px 0 18px;gap:8px}
-.primary,.secondary,.quiet{min-height:44px;border-radius:9px;padding:11px 15px;font-size:13px;font-weight:600;transition:background .2s,transform .2s}
-.primary{width:100%;border:1px solid #f1d39f;background:linear-gradient(120deg,#f1d7a5,#c69751);color:#382014;box-shadow:0 7px 22px #c9943724}
-.primary:hover:not(:disabled){background:#ffe1ab;transform:translateY(-1px)}
-.primary:disabled{opacity:.5;cursor:wait}
-.secondary,.quiet{border:1px solid #ad81524d;color:#e8cca5;background:transparent}
-.secondary{width:100%;margin-top:10px}.secondary:hover,.quiet:hover{background:#cda26417}
-#status{min-height:18px;margin:12px 0 0;font-size:11px}
-#fallback{position:absolute;inset:14% 8%;display:grid;place-content:center;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--serif);font-size:18px;color:#f2d29d}
+body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 35% 10%,#38251d 0,transparent 55%),var(--bg);color:var(--ink);font-family:var(--sans)}
+button,textarea,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.55;cursor:wait}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 [hidden]{display:none!important}
-footer{text-align:center;border-top:1px solid var(--line);padding:14px 0;color:#ad9384;font-size:10px;letter-spacing:.08em}
-.receiver main{grid-template-columns:1fr;max-width:850px;margin:auto}
-.receiver .panel{display:none}.receiver .stage{height:clamp(440px,78svh,850px)}
-@media(max-width:790px){.shell{padding:15px 12px}main{grid-template-columns:1fr;gap:16px;padding:16px 0}.stage{height:clamp(350px,57svh,560px)}.panel{padding:22px}.stage-top{top:20px;left:20px}.stage-bottom{bottom:20px}.brand{font-size:18px}.quiet{font-size:11px;padding:9px 10px}header>.eyebrow{display:none}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
-
-/* Imperial stage: architectural frame, warm light and quiet ornament. */
-body{background-image:radial-gradient(ellipse at 30% 35%,#55291f 0,#271416 48%,#100b0d 86%)}
-.stage{background:radial-gradient(ellipse at 50% 39%,#a36a373b,transparent 61%),linear-gradient(145deg,#291519,#130d10);border-color:#c49b5c48;box-shadow:inset 0 0 80px #0004,0 20px 80px #0003}
-.stage:before{inset:12px;border:1px solid #b88c4c55;border-radius:12px;background:none}
-.stage-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;color:#b98d51;opacity:.38;z-index:-1}
-.stage-glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,#e3ac5c2b,transparent 61%);opacity:.24;transition:opacity 1s;z-index:-1}
+.shell{max-width:1500px;margin:0 auto;padding:0 clamp(14px,3vw,44px) 24px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:76px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px;font:600 22px var(--serif);white-space:nowrap}
+.seal{display:grid;place-items:center;width:39px;height:39px;border:3px double #dba86a;border-radius:6px;background:#8a3026;color:#ffe1ae;transform:rotate(-4deg);font:600 22px serif}
+.header-actions{display:flex;gap:8px;align-items:center}
+.eyebrow{font:600 10px/1.5 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#d8b57c}
+main{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(340px,1fr);gap:clamp(22px,4vw,56px);max-width:1340px;margin:auto;padding:28px 0;align-items:start}
+.experience{min-width:0}
+.experience-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
+.experience-head h2{margin:0;font:600 17px/1.5 var(--serif);color:#f4ddba}
+#ceremony{font:500 11px var(--sans);color:#e2c390;background:#59412644;border:1px solid #c79a5c39;border-radius:30px;padding:7px 10px;white-space:nowrap}
+.stage{position:relative;isolation:isolate;min-width:0;height:clamp(480px,71svh,940px);overflow:hidden;border:1px solid #c69d5b66;border-radius:14px;background:radial-gradient(ellipse at center,#78533333,transparent 65%),#1a1513;box-shadow:0 14px 44px #0004}
+.stage:before{content:"";position:absolute;inset:9px;border:1px solid #b88c4c35;border-radius:9px;pointer-events:none;z-index:0}
+.stage-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;color:#d0a363;opacity:.22;z-index:-1}
+.stage-glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse,#edba7333,transparent 65%);opacity:.2;transition:opacity .8s;z-index:-1}
 .stage.is-open .stage-glow{opacity:1}
-.stage-top{display:flex;flex-direction:column;gap:5px}
-.stage-top strong{font:500 16px var(--serif);color:#f0d4a4;letter-spacing:.02em;text-transform:none}
-.sound{position:absolute;right:25px;top:24px;display:flex;align-items:center;gap:7px;border:1px solid #caa26c44;background:#211418df;color:#edcea2;border-radius:30px;padding:9px 12px;font-size:11px;min-height:36px}
-.sound:hover,#hint:hover{background:#4a2e24}
-.sound svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.sound[aria-pressed="false"]{color:#bca99b}
-.sound .mute-line{display:none}.sound[aria-pressed="false"] .mute-line{display:block}.sound[aria-pressed="false"] .sound-wave{display:none}
-#hint{min-height:42px;padding:10px 19px;border-color:#d6af6c70;box-shadow:0 5px 22px #0003}
-.stage.is-open #hint{border-color:#d6af6c35}
-.panel{background:linear-gradient(150deg,#382325,#211417);border-color:#caa16a36}
-.stage-note{position:absolute;left:28px;bottom:30px;color:#b99b75;font-size:10px;pointer-events:none}
-.receiver .stage-note{display:none}
-@media(max-width:790px){.sound{top:18px;right:18px;padding:8px 10px}.stage-top strong{font-size:13px}.stage-note{display:none}.stage-top{top:18px;left:19px}}
-.stage-bottom{gap:8px;align-items:center}.stage-bottom #read{pointer-events:auto;background:#211418df;min-height:42px}
-#reading{width:min(90vw,480px);max-height:85svh;overflow:auto;border:3px double #9b632b;border-radius:10px;background:#f4dfaa;color:#56291d;padding:28px;font-family:var(--serif);box-shadow:0 18px 100px #0008}
-#reading::backdrop{background:#140b0bd9}#reading h2{color:#8e3327;text-align:center;margin-top:0}
-#reading p{white-space:pre-wrap;overflow-wrap:anywhere;color:#56291d;font:500 17px/1.8 var(--serif);margin-bottom:22px}
-
 #portrait-view{position:absolute;inset:0}
 #royal-photo,#royal-hand{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;user-select:none}
 #royal-photo{z-index:0}
-#scene{z-index:1}
+#scene{position:absolute;inset:0;z-index:1}
+#scene canvas{width:100%;height:100%;display:block;touch-action:pan-y;cursor:pointer}
 #royal-hand{z-index:2;clip-path:polygon(78.4% 28.4%,79.6% 28.4%,80.5% 28.8%,81.4% 28.5%,82.3% 28.5%,83.1% 29.0%,84.0% 29.1%,85.0% 29.7%,85.8% 30.4%,85.6% 31.5%,85.1% 32.5%,84.2% 33.0%,83.2% 32.4%,82.3% 32.4%,81.2% 32.1%,80.2% 31.9%,79.3% 31.6%,78.3% 31.3%,77.2% 31.0%,76.9% 30.3%,77.2% 29.9%,78.0% 29.8%)}
-.stage.photo-mode #portrait-view{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden}
-.stage.photo-mode{background:radial-gradient(ellipse at center,#473026,#170d10 75%);height:clamp(520px,84svh,900px)}
-.stage.photo-mode .stage-top,.stage.photo-mode .sound,.stage.photo-mode .stage-bottom,.stage.photo-mode .stage-note{z-index:3}
-.stage.photo-mode .stage-top{padding:7px 10px;border-radius:7px;background:#1b1214b8}
-.stage.photo-mode .stage-note{display:none}
-.stage.photo-mode .stage-glow{display:none}
-.receiver .stage.photo-mode{height:clamp(500px,83svh,900px)}
-@media(max-width:790px){.stage.photo-mode,.receiver .stage.photo-mode{height: min(145vw,77svh);min-height:400px}.stage.photo-mode .stage-top{top:12px;left:12px}.stage.photo-mode .sound{top:12px;right:12px}.stage.photo-mode .stage-bottom{bottom:12px}}
-
-/* Responsive cinematic composition */
-.shell{max-width:1700px;padding:20px clamp(12px,2.6vw,44px)}
-header{min-height:64px;padding-bottom:14px}
-main{grid-template-columns:minmax(0,1fr) minmax(320px,390px);gap:clamp(16px,2.3vw,36px);align-items:start;min-height:0;padding:20px 0}
-.panel{padding:clamp(20px,2vw,30px);min-width:0;border-radius:18px}
-.panel h1{font-size:clamp(26px,2.4vw,36px);line-height:1.27}
-.panel p{font-size:14px;line-height:1.75;color:#cdb9ab}
-.panel label{font-size:13px}
-select,textarea{font-size:14px;border-color:#b08b6066;border-radius:10px}
-textarea{min-height:155px}
-.counter{font-size:11px}
-.primary,.secondary,.quiet{min-height:46px}
-.primary{font-size:14px}
-.stage.photo-mode{height:clamp(640px,91svh,1060px);background:#1c1312;box-shadow:inset 0 0 65px #0005,0 18px 55px #0004}
-.stage.photo-mode #portrait-view{border-radius:10px;box-shadow:0 0 60px #0008}
-.stage.photo-mode .stage-top,.stage.photo-mode .sound,.stage.photo-mode .stage-bottom{z-index:5}
-.stage.photo-mode .stage-top{background:#211719e8;padding:10px 14px;box-shadow:0 3px 18px #0004}
-.stage.photo-mode .sound{background:#211719ed;min-height:44px}
-.stage-bottom{gap:10px;flex-wrap:wrap}
-#hint{font-weight:600;font-size:13px;min-height:46px;padding:10px 20px;background:linear-gradient(120deg,#f6d9a5,#c59a57);color:#332014;border-color:#e2bf84}
-#hint:hover{background:#ffe2ae}
-.stage-bottom #read{font-size:13px;min-height:46px;background:#211719ef;border-color:#d9b27c88}
-.stage.is-open #hint{background:#211719ef;color:#f4dfbb;border-color:#d9b27c88}
-#reading{width:min(calc(100% - 28px),680px);padding:clamp(24px,5vw,44px);background:#fff1cc;border:5px double #9a5c2e}
-#reading h2{font-size:clamp(25px,5vw,36px)}
-#reading p{font:500 clamp(18px,2.6vw,23px)/1.85 var(--serif);color:#3b2117;text-align:center;margin:22px 0 30px}
-#fallback{z-index:4}
-.receiver main{max-width:1120px}
-.receiver .stage.photo-mode{height:clamp(640px,90svh,1080px)}
-/* Finite sparkles, independent of WebGL. */
+.stage.photo-mode{background:#221913}
+.stage.photo-mode:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#1b130ee0,transparent 35%,transparent 65%,#1b130ee0),url("./royal-portrait.webp?v=1") center/cover;filter:blur(22px) brightness(.48);transform:scale(1.1);z-index:-1;pointer-events:none}
+.stage.photo-mode #portrait-view{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden;box-shadow:0 0 50px #0006}
+#fallback{position:absolute;inset:12%;display:grid;place-content:center;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;font:500 19px/1.7 var(--serif);z-index:4;color:var(--gold)}
+.stage-bottom{display:flex;align-items:center;gap:10px;padding:14px 0 0}
+.primary,.secondary,.quiet,#hint,.sound{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:12px 15px;border:1px solid transparent;border-radius:9px;font-size:13px;font-weight:600;line-height:1.35;transition:background .18s,border-color .18s}
+.primary,#hint{background:#e8c58a;color:#332216;border-color:#f7dba5}
+.primary:hover:not(:disabled),#hint:hover:not(:disabled){background:#ffe0a8}
+#hint{flex:1;font-size:14px}
+.secondary,.quiet,.sound{background:#2a211b;color:#f1d9b3;border-color:#b7965b55}
+.secondary:hover,.quiet:hover,.sound:hover{background:#3c2d22;border-color:#d9b37599}
+.sound{min-width:46px;padding:10px 13px}
+.sound svg,.button-icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.sound .mute-line{display:none}.sound[aria-pressed="false"] .mute-line{display:block}.sound[aria-pressed="false"] .sound-wave{display:none}
+.sound[aria-pressed="false"]{color:var(--muted)}
+.experience-caption{margin:10px 0 0;color:var(--muted);font-size:12px;line-height:1.7;text-align:center}
+.panel{min-width:0;padding:clamp(20px,3vw,34px);background:linear-gradient(155deg,#2b221d,#201b17);border:1px solid var(--line);border-radius:16px;box-shadow:0 15px 48px #0002}
+.panel h1{font:600 clamp(28px,3vw,40px)/1.25 var(--serif);color:#f4dbaf;letter-spacing:-.025em;margin:8px 0 10px}
+.panel .intro{font-size:14px;color:var(--muted);line-height:1.7;margin:0 0 24px}
+.field{margin:0 0 18px}
+.field-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}
+label{font-size:13px;font-weight:600;color:#f3e4ce}
+select,textarea{display:block;width:100%;min-width:0;border:1px solid #b69a6d66;border-radius:9px;background:#171411;color:var(--ink);padding:12px;font-size:14px;line-height:1.7}
+textarea{min-height:172px;resize:vertical}
+textarea::placeholder{color:#9d8c7c}
+.counter{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font-size:11px;margin-top:8px}
+.text-action{border:0;background:none;color:#e7c18b;padding:5px 0;font-size:12px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.text-action:hover{color:#ffe4b4}
+.panel-actions{display:grid;grid-template-columns:1fr;gap:9px;border-top:1px solid var(--line);padding-top:20px}
+.panel-actions .primary,.panel-actions .secondary{width:100%;font-size:14px}
+#status{min-height:18px;color:#ddc3a0;font-size:12px;line-height:1.6;margin:9px 0 0}
+#reading{width:min(calc(100% - 28px),680px);max-height:85svh;overflow:auto;border:4px double #9b632b;border-radius:12px;background:#fff0ca;color:#342018;padding:clamp(23px,5vw,44px);font-family:var(--serif);box-shadow:0 18px 100px #0008}
+#reading::backdrop{background:#120d0be6}
+#reading h2{text-align:center;color:#842d21;font-size:clamp(27px,5vw,36px);margin:0 0 20px}
+#reading p{white-space:pre-wrap;overflow-wrap:anywhere;font:500 clamp(18px,3vw,23px)/1.85 var(--serif);text-align:center;margin:0 0 28px}
+#reading form{display:flex;justify-content:center}
+footer{text-align:center;color:#a9937a;font-size:11px;border-top:1px solid var(--line);padding-top:16px}
+.receiver main{display:block;max-width:820px}
+.receiver .panel{display:none}
+.receiver .experience-head h2{font-size:19px}
+.receiver .stage{height:clamp(500px,76svh,980px)}
+.receiver #edit-jump{display:none}
+#edit-jump{display:none}
 #sparkles{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}
 .spark{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);opacity:0;filter:drop-shadow(0 0 4px #ffd77a);animation:gold-spark var(--duration) var(--delay) cubic-bezier(.18,.65,.32,1) both}
 .spark::before{content:"";position:absolute;inset:0;background:#ffebaf;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
 .spark.dot::before{clip-path:none;border-radius:50%;background:#eec476}
 @keyframes gold-spark{0%{opacity:0;transform:translate(-50%,-50%) scale(.1)}18%{opacity:1;transform:translate(-50%,-50%) scale(1)}50%{opacity:.9}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.15) rotate(100deg)}}
-@media(min-width:1001px){.panel{position:sticky;top:16px}}
-@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr);max-width:760px;margin:auto}.panel{width:100%}.stage.photo-mode,.receiver .stage.photo-mode{height:auto;aspect-ratio:2/3;min-height:0;max-height:1050px}.stage{height:clamp(420px,74svh,780px)}}
-@media(max-width:540px){
- .shell{padding:10px 10px 16px}header{min-height:56px;gap:8px;padding-bottom:10px}.brand{font-size:17px;gap:8px}.seal{width:34px;height:34px}.quiet{padding:9px 10px;font-size:11px}header>.eyebrow{display:none}
- main{padding:12px 0;gap:12px}.stage{border-radius:12px}.stage.photo-mode #portrait-view{border-radius:0}.stage.photo-mode .stage-top{top:9px;left:9px;padding:7px 9px}.stage-top strong{font-size:12px}.stage-top span{font-size:9px}.stage.photo-mode .sound{top:9px;right:9px;min-height:44px;padding:8px 10px}.sound #sound-label{display:none}.stage-bottom{left:8px;right:8px;bottom:12px;gap:6px}#hint,.stage-bottom #read{font-size:12px;min-height:44px;padding:10px 13px}
- .panel{padding:19px;border-radius:14px}.panel h1{font-size:28px}.panel p{font-size:13px}textarea,select{font-size:16px;line-height:1.6}.counter{font-size:10px}
-}
-@media(prefers-reduced-motion:reduce){#sparkles{display:none}.spark{animation:none!important}}
+@media(min-width:901px){.panel{position:sticky;top:20px}}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr);max-width:660px;gap:26px;padding:18px 0}.stage.photo-mode,.receiver .stage.photo-mode{height:auto;aspect-ratio:2/3;max-height:85svh;min-height:0}.stage{height:clamp(360px,65svh,750px)}.receiver main{max-width:660px}#edit-jump{display:inline-flex}.panel{scroll-margin-top:12px}}
+@media(max-width:480px){.shell{padding:0 12px 18px}header{min-height:64px}.brand{font-size:18px;gap:8px}.seal{width:34px;height:34px}.header-actions{gap:6px}.header-actions button{font-size:11px;padding:9px 10px;min-height:40px}main{padding:14px 0;gap:22px}.experience-head{margin-bottom:9px}.experience-head h2{font-size:15px}#ceremony{font-size:10px;padding:6px 8px}.stage{border-radius:10px}.stage.photo-mode,.receiver .stage.photo-mode{max-height:none;aspect-ratio:2/3}.stage-bottom{gap:7px;padding-top:10px}#hint{font-size:13px;padding:10px 12px;min-height:46px}.stage-bottom .quiet{font-size:12px;padding:10px}.sound{width:46px;padding:10px}.sound #sound-label{display:none}.experience-caption{font-size:11px;margin-top:8px}.panel{padding:20px}.panel h1{font-size:29px}select,textarea{font-size:16px;line-height:1.6}.counter{font-size:10px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}#sparkles{display:none}.spark{animation:none!important}}
 </style>
 </head>
 <body>
 <div class="shell">
-<header><div class="brand"><span class="seal" aria-hidden="true">旨</span> Chiếu chỉ</div><span class="eyebrow">Một lời gửi trao · Một chiếu truyền đi</span><button class="quiet" type="button" id="mode">Xem như người nhận</button></header>
+<header><div class="brand"><span class="seal" aria-hidden="true">旨</span> Chiếu chỉ</div><div class="header-actions"><button class="quiet" id="edit-jump" type="button">Soạn chiếu</button><button class="quiet" type="button" id="mode">Xem như người nhận</button></div></header>
 <main>
-<section class="stage" aria-label="Mô hình chiếu chỉ 3D">
+<section class="experience" aria-label="Trải nghiệm khai chiếu"><div class="experience-head"><h2 id="experience-title">Xem trước chiếu chỉ</h2><span id="ceremony" aria-live="polite">Chưa mở</span></div><div class="stage" aria-label="Mô hình chiếu chỉ 3D">
 <svg class="stage-art" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
 <defs><pattern id="lattice" width="46" height="46" patternUnits="userSpaceOnUse"><path d="M23 0 46 23 23 46 0 23Z M23 8 38 23 23 38 8 23Z" fill="none" stroke="currentColor" stroke-width=".65"/></pattern><radialGradient id="fade"><stop offset="0" stop-color="white" stop-opacity="0"/><stop offset=".62" stop-color="white" stop-opacity=".1"/><stop offset="1" stop-color="white" stop-opacity=".7"/></radialGradient><mask id="latticeFade"><rect width="800" height="800" fill="url(#fade)"/></mask></defs>
 <rect width="800" height="800" fill="url(#lattice)" mask="url(#latticeFade)"/>
@@ -149,17 +106,16 @@ textarea{min-height:155px}
 <div class="stage-glow"></div>
 <div id="portrait-view"><img id="royal-photo" alt="" aria-hidden="true" hidden><div id="scene"></div><img id="royal-hand" alt="" aria-hidden="true" hidden><div id="sparkles" aria-hidden="true"></div></div>
 <div id="fallback" hidden></div>
-<div class="stage-top eyebrow"><span>Ngự chiếu</span><strong id="ceremony">Bệ hạ đang chờ</strong></div>
-<button class="sound" id="sound" type="button" aria-label="Âm thanh nghi lễ" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="sound-wave" d="M15 9q3 3 0 6m3-9q6 6 0 12"/><path class="mute-line" d="m16 9 5 6m0-6-5 6"/></svg><span id="sound-label">Âm thanh</span></button>
-<div class="stage-note">Chạm để mở · Chạm lại để thu chiếu</div>
-<div class="stage-bottom"><button id="hint" type="button" disabled>Chạm vào chiếu để khai chỉ</button><button id="read" type="button" class="quiet" hidden>Đọc rõ hơn</button></div>
-<dialog id="reading" aria-labelledby="read-title"><h2 id="read-title">Chiếu chỉ</h2><p id="reading-text"></p><form method="dialog"><button class="primary">Đóng bản đọc</button></form></dialog>
+</div>
+<div class="stage-bottom"><button id="hint" type="button" disabled aria-pressed="false">Khai chiếu</button><button id="read" type="button" class="quiet" hidden>Đọc rõ hơn</button><button class="sound" id="sound" type="button" aria-label="Âm thanh nghi lễ" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="sound-wave" d="M15 9q3 3 0 6m3-9q6 6 0 12"/><path class="mute-line" d="m16 9 5 6m0-6-5 6"/></svg><span id="sound-label">Âm thanh</span></button></div>
+<p class="experience-caption" id="experience-caption">Chạm vào cuộn chiếu hoặc nhấn Khai chiếu để xem nội dung.</p>
+<dialog id="reading" aria-labelledby="read-title"><h2 id="read-title">Chiếu chỉ</h2><p id="reading-text"></p><form method="dialog"><button class="primary">Đóng</button></form></dialog>
 </section>
-<section class="panel" aria-labelledby="heading">
-<div class="eyebrow">Soạn chiếu</div>
-<h1 id="heading">Soạn chiếu chỉ</h1>
-<p>Chọn lời mẫu hoặc tự viết. Khai chiếu để xem trước, rồi gửi liên kết cho người nhận.</p>
-<label for="preset">Chọn lời truyền chỉ</label>
+<section class="panel" id="composer" aria-labelledby="heading">
+<div class="eyebrow">Tạo lời nhắn của riêng bạn</div>
+<h1 id="heading">Hôm nay ban chỉ gì?</h1>
+<p class="intro">Một chiếu chỉ cho người bạn muốn gửi lời. Chọn câu mẫu hoặc tự sáng tác.</p>
+<div class="field"><div class="field-head"><label for="preset">Lời mẫu</label><button class="text-action" id="random-preset" type="button">Chọn ngẫu nhiên</button></div>
 <select id="preset">
 <option value="">Tự viết lời của bạn</option>
 <optgroup label="Chiếu chỉ vui">
@@ -178,14 +134,14 @@ textarea{min-height:155px}
 <option value="Khanh đã vất vả nhiều rồi. Nay ban một ngày nghỉ cho lòng mình, chuyện chưa xong cứ từ từ mà làm.">Động viên</option>
 <option value="Phụng thiên thừa vận, nay chúc khanh công việc thuận lợi, tâm an, thân khỏe, điều mong ước sớm thành hiện thực.">Chúc vạn sự như ý</option>
 </optgroup>
-</select>
-<label for="message">Nội dung trên chiếu</label>
-<textarea id="message" maxlength="280" spellcheck="true" placeholder="Phụng thiên thừa vận…">Phụng thiên thừa vận, hoàng đế chiếu rằng:
+</select></div>
+<div class="field"><div class="field-head"><label for="message">Nội dung chiếu</label><button class="text-action" id="clear-message" type="button">Xóa nội dung</button></div>
+<textarea id="message" maxlength="280" aria-describedby="input-help count" spellcheck="true" placeholder="Phụng thiên thừa vận…">Phụng thiên thừa vận, hoàng đế chiếu rằng:
 Hôm nay khanh được miễn mọi muộn phiền, chỉ cần ăn ngon, ngủ đủ và vui vẻ.
 Khâm thử!</textarea>
-<div class="counter"><span>Tự động căn chữ trên chiếu</span><span id="count">0 / 280</span></div>
-<button class="primary" id="toggle" type="button" aria-pressed="false" disabled>Khai chỉ · Mở chiếu</button>
-<button class="secondary" id="share" type="button">Sao chép liên kết gửi chiếu</button>
+<div class="counter"><span id="input-help">Tự động căn chữ</span><span id="count">0 / 280</span></div></div>
+<div class="panel-actions"><button class="primary" id="share" type="button">Sao chép link gửi chiếu</button>
+<button class="secondary" id="toggle" type="button" aria-pressed="false" disabled>Xem trước chiếu</button></div>
 <p id="status" role="status" aria-live="polite"></p>
 </section>
 </main>
@@ -249,12 +205,13 @@ if(params.has('text')) message.value=params.get('text').slice(0,MAX);
 let receiver=params.has('text');
 function viewMode(value){
  receiver=value;document.body.classList.toggle('receiver',value);
- mode.textContent=value?'Soạn chiếu của bạn':'Xem như người nhận';
+ mode.textContent=value?'Tạo chiếu của bạn':'Xem như người nhận';
+ document.querySelector('#experience-title').textContent=value?'Bệ hạ ban chiếu':'Xem trước chiếu chỉ';
 }
-mode.addEventListener('click',()=>viewMode(!receiver));
+document.querySelector('#edit-jump').addEventListener('click',()=>{document.querySelector('#composer').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});});
 viewMode(receiver);
 let redraw=()=>{}, setOpen=()=>{}, opened=false;
-const content=()=>message.value.trim()||defaultText;
+const content=()=>message.value.trim()||'Chưa có nội dung';
 const sparkleLayer=document.querySelector('#sparkles');
 function stopSparkles(){sparkleLayer.replaceChildren();}
 function sparkleBurst(){
@@ -279,22 +236,43 @@ function sparkleBurst(){
 }
 const readButton=document.querySelector('#read'),reading=document.querySelector('#reading'),readingText=document.querySelector('#reading-text');
 readButton.addEventListener('click',()=>{readingText.textContent=content();reading.showModal();});
-function refresh(){count.textContent=message.value.length+' / '+MAX;redraw();}
+function refresh(){count.textContent=message.value.length+' / '+MAX;
+ document.querySelector('#share').disabled=!message.value.trim();
+ document.querySelector('#input-help').textContent=message.value.trim()?'Tự động căn chữ':'Nhập nội dung để gửi chiếu';
+ redraw();
+}
 function matchPreset(){preset.value=Array.from(preset.options).some(o=>o.value===message.value)?message.value:'';}
 message.addEventListener('input',()=>{matchPreset();refresh();});
 preset.addEventListener('change',()=>{if(preset.value){message.value=preset.value;refresh();}else message.focus();});
 matchPreset();
+document.querySelector('#random-preset').addEventListener('click',()=>{
+ const choices=Array.from(preset.options).filter(o=>o.value&&o.value!==message.value);
+ if(!choices.length)return;
+ message.value=choices[Math.floor(Math.random()*choices.length)].value;matchPreset();refresh();
+});
+document.querySelector('#clear-message').addEventListener('click',()=>{message.value='';matchPreset();refresh();message.focus();});
 function flip(){
  opened=!opened;toggle.setAttribute('aria-pressed',String(opened));hint.setAttribute('aria-pressed',String(opened));
- toggle.textContent=opened?'Thu chiếu · Cuộn lại':'Khai chỉ · Mở chiếu';hint.textContent=opened?'Thu chiếu · Cuộn lại':'Khai chỉ · Mở chiếu';
- readButton.hidden=!opened;stageFrame.classList.toggle('is-open',opened);ceremony.textContent=opened?'Bệ hạ đã ban chiếu':'Bệ hạ đang chờ';
+ toggle.textContent=opened?'Thu chiếu lại':'Xem trước chiếu';hint.textContent=opened?'Thu chiếu':'Khai chiếu';
+ readButton.hidden=!opened;stageFrame.classList.toggle('is-open',opened);ceremony.textContent=opened?'Đã khai chiếu':'Chưa mở';
  if(opened){void gong();sparkleBurst();}else stopSparkles();
  setOpen(opened);
 }
-toggle.addEventListener('click',flip);hint.addEventListener('click',flip);
+toggle.addEventListener('click',()=>{
+ if(!message.value.trim()){message.focus();return;}
+ flip();
+ if(matchMedia('(max-width:900px)').matches)document.querySelector('.experience').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+});
+hint.addEventListener('click',flip);
+mode.addEventListener('click',()=>{
+ if(!receiver&&opened)flip();
+ viewMode(!receiver);
+ if(receiver)document.querySelector('.experience').scrollIntoView({block:'start'});
+});
 document.querySelector('#share').addEventListener('click',async()=>{
+ if(!message.value.trim())return;
  const url=new URL(location.href);url.hash=new URLSearchParams({text:content()}).toString();
- try{await navigator.clipboard.writeText(url.href);status.textContent='Đã sao chép link. Người nhận có thể mở chiếu của bạn.';}
+ try{await navigator.clipboard.writeText(url.href);status.textContent='Đã sao chép. Gửi link cho người nhận để họ tự khai chiếu.';}
  catch{window.prompt('Sao chép đường dẫn chiếu chỉ:',url.href);}
 });
 refresh();
