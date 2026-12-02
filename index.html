@@ -115,6 +115,9 @@ footer{text-align:center;color:#a9937a;font-size:11px;border-top:1px solid var(-
  .stage.photo-mode,.receiver .stage.photo-mode{height:auto;aspect-ratio:2/3;min-height:0;max-height:none}
 }
 @media(max-width:350px){header{flex-wrap:wrap;padding:10px 0}.header-actions{flex-wrap:wrap}.experience-head{flex-wrap:wrap}}
+/* Effects must never pass over the portrait's face or crown. Keep the
+   text and physical scroll unmasked; their position is calibrated separately. */
+.stage.photo-mode #sparkles{clip-path:polygon(50% 0,100% 0,100% 100%,0 100%,0 50%,50% 50%)}
 </style>
 </head>
 <body>
@@ -249,8 +252,8 @@ function sparkleBurst(){
  for(let i=0;i<(compact?22:36);i++){
   const spark=document.createElement('span');spark.className=i%3===0?'spark dot':'spark';
   const t=Math.random(),side=i%2?1:-1;
-  const center=portrait?64-12*t:50;
-  const x=center+side*(portrait?25:32)+Math.random()*4-2;
+  const center=portrait?73-7*t:50;
+  const x=center+side*(portrait?19:32)+Math.random()*4-2;
   const y=(portrait?31:16)+t*(portrait?43:70);
   const delay=t*1.25+Math.random()*.22;
   const duration=1.2+Math.random()*.9;
@@ -363,6 +366,9 @@ for(let i=0;i<256;i++){rc.fillStyle=i%19===0?'rgba(119,69,27,.20)':'rgba(255,240
 const rollTexture=new THREE.CanvasTexture(rollCanvas);rollTexture.colorSpace=THREE.SRGBColorSpace;
 const rolledMat=new THREE.MeshStandardMaterial({map:rollTexture,bumpMap:rollTexture,bumpScale:.025,roughness:.84});
 const W=4.16,H=5.25,MIN=.72;
+// Calibrated to royal-portrait.webp (1024 × 1536).
+// Keep the entire crown, face and beard to the left of the moving scroll.
+const portraitPlacement=Object.freeze({"gripX":834,"gripY":480,"sx":0.51,"sy":0.69,"sz":0.66,"angle":-0.105,"gripLocal":0.94});
 // A fully geometric, stylized ruler inspired by the reference portrait.
 // The upper roller remains fixed in his hand as the lower roller descends.
 const royal=new THREE.Group();royal.position.set(-1.77,0,-.24);scene.add(royal);
@@ -634,11 +640,11 @@ function shape(p){
   // Local -Y rotates down-left while the upper rod stays fixed under the fingers.
   // Anchor the actual grip point on the upper rod to the portrait fist.
   // Orthographic portrait spans 6 x 9 world units, so calibration is resolution-independent.
-  const grip=new THREE.Vector3(6*(834/1024-.5),9*(.5-480/1536),1.10);
-  scroll.scale.set(.75,.69,.66);
-  scroll.rotation.set(0,0,-.18);
-  // Shift the anchor along the rod so its right finial retains a safe margin.
-  const gripOffset=new THREE.Vector3(1.56*.75,0,0).applyEuler(scroll.rotation);
+  const q=portraitPlacement;
+  const grip=new THREE.Vector3(6*(q.gripX/1024-.5),9*(.5-q.gripY/1536),1.10);
+  scroll.scale.set(q.sx,q.sy,q.sz);
+  scroll.rotation.set(0,0,q.angle);
+  const gripOffset=new THREE.Vector3(q.gripLocal*q.sx,0,0).applyEuler(scroll.rotation);
   scroll.position.copy(grip.sub(gripOffset));
   shadow.visible=false;
  }else{
