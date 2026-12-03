@@ -263,13 +263,21 @@ footer{text-align:center;color:#a9937a;font-size:11px;border-top:1px solid var(-
 #experience-caption.is-idle-ticket{color:#f2ce91;font-weight:600}
 
 /* Quiet decorative layers, well below the portrait's click surface. */
-.palace-incense{position:absolute;inset:0;pointer-events:none!important;z-index:3;overflow:hidden;opacity:.55}
-.palace-incense i{position:absolute;bottom:-11%;width:24%;height:27%;background:radial-gradient(ellipse at 40% 70%,#f2cc8b32,transparent 61%),radial-gradient(ellipse at 65% 35%,#d9ae6d26,transparent 65%);filter:blur(9px);animation:incense-rise 8s ease-in-out infinite;animation-play-state:paused;will-change:transform,opacity}
-.palace-incense i:first-child{left:-8%}
-.palace-incense i:last-child{right:-8%;animation-delay:-4s}
-@keyframes incense-rise{0%{transform:translateY(12%) scale(.8);opacity:0}35%{opacity:.75}100%{transform:translateY(-75%) scale(1.35);opacity:0}}
+/* Visible warm incense along the lower corners only. Keep the face and scroll clear. */
+.palace-incense{position:absolute;inset:48% 0 0;pointer-events:none!important;z-index:8;overflow:hidden;opacity:1;transition:opacity .35s;isolation:isolate;mask-image:linear-gradient(to top,#000 0%,#000 57%,transparent 100%);-webkit-mask-image:linear-gradient(to top,#000 0%,#000 57%,transparent 100%)}
+.palace-incense::before,.palace-incense::after{content:"";position:absolute;bottom:0;width:45%;height:56%;background:radial-gradient(ellipse at 20% 95%,#e9bc785c 0%,#d4a46230 34%,transparent 70%);pointer-events:none}
+.palace-incense::before{left:0}
+.palace-incense::after{right:0;transform:scaleX(-1)}
+.palace-incense i{position:absolute;bottom:-9%;width:42%;height:79%;background:radial-gradient(ellipse at 24% 78%,#fff1ce99 0%,#e9c18b70 17%,transparent 47%),radial-gradient(ellipse at 56% 51%,#f3d5a67a 0%,#d4ab7257 18%,transparent 47%),radial-gradient(ellipse at 34% 25%,#ffe3b959 0%,#e6bf8240 17%,transparent 44%);filter:blur(clamp(2px,.6vw,5px));animation:incense-rise 7s ease-in-out infinite;animation-play-state:paused;opacity:.64;will-change:transform,opacity}
+.palace-incense i:nth-child(odd){left:-9%;--drift:12%}
+.palace-incense i:nth-child(even){right:-9%;--drift:-12%}
+.palace-incense i:nth-child(2){animation-delay:-3.5s}
+.palace-incense i:nth-child(3){animation-delay:-5.2s;width:32%;height:63%;bottom:-12%}
+.palace-incense i:nth-child(4){animation-delay:-1.7s;width:32%;height:63%;bottom:-12%}
+@keyframes incense-rise{0%{transform:translate(0,16%) scale(.84);opacity:.35}38%{opacity:.95}72%{opacity:.76}100%{transform:translate(var(--drift),-43%) scale(1.3);opacity:.12}}
 .stage.incense-active:not(.is-open) .palace-incense i{animation-play-state:running}
 .stage.is-open .palace-incense,body.reading-open .palace-incense{opacity:0}
+@media(max-width:540px){.palace-incense i{width:46%;filter:blur(2.5px)}}
 #experience-caption.is-royal-quip{color:#f2ce91;font-weight:600}
 #experience-caption.is-idle-ticket::after{content:"VI PHẠM";display:inline-block;vertical-align:middle;margin:3px 6px;padding:2px 5px;border:2px double #db7668;border-radius:3px;color:#e9a196;background:#632a24;letter-spacing:.06em;font-size:9px;line-height:1.3;transform:rotate(-7deg);animation:ticket-imprint .28s ease-out both}
 @keyframes ticket-imprint{from{opacity:0;transform:scale(1.3) rotate(-10deg)}to{opacity:1;transform:scale(1) rotate(-7deg)}}
@@ -277,7 +285,7 @@ footer{text-align:center;color:#a9937a;font-size:11px;border-top:1px solid var(-
 .reading-seal::after{content:"";position:absolute;inset:-15px;pointer-events:none;opacity:0;background:radial-gradient(circle at 12% 35%,#deb76a 0 1.6px,transparent 2.5px),radial-gradient(circle at 85% 25%,#ebc77e 0 2px,transparent 3px),radial-gradient(circle at 92% 74%,#c99848 0 1.6px,transparent 3px),radial-gradient(circle at 30% 90%,#edca80 0 2px,transparent 3px),radial-gradient(circle at 30% 8%,#e5b65a 0 1.5px,transparent 2.5px)}
 #reading.is-revealing .reading-seal::after{animation:seal-dust .48s .85s ease-out both}
 @keyframes seal-dust{0%{opacity:0;transform:scale(.55)}30%{opacity:.95}100%{opacity:0;transform:scale(1.65)}}
-@media(prefers-reduced-motion:reduce){.palace-incense{display:none}#experience-caption.is-idle-ticket::after,#reading.is-revealing .reading-seal::after{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.palace-incense i{animation:none!important;will-change:auto;opacity:.5}#experience-caption.is-idle-ticket::after,#reading.is-revealing .reading-seal::after{animation:none!important}}
 </style>
 </head>
 <body>
@@ -292,7 +300,7 @@ footer{text-align:center;color:#a9937a;font-size:11px;border-top:1px solid var(-
 <path d="M40 145V40H145M50 116V50H116M655 40H760V145M684 50H750V116M40 655V760H145M50 684V750H116M655 760H760V655M684 750H750V684" stroke-width="2"/>
 <path d="M110 210q35-32 70 0t70 0m-155 8q50 30 100 0m355 364q35-32 70 0t70 0m-155 8q50 30 100 0" stroke-opacity=".65"/>
 </g></svg>
-<div class="stage-glow"></div><div class="palace-incense" aria-hidden="true"><i></i><i></i></div>
+<div class="stage-glow"></div><div class="palace-incense" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <div id="portrait-view"><img id="royal-photo" src="./royal-portrait.webp?v=1" alt="" aria-hidden="true" width="1024" height="1536" fetchpriority="high" decoding="async"><div id="scene"></div><img id="royal-hand" alt="" aria-hidden="true" hidden><div id="sparkles" aria-hidden="true"></div></div>
 <div id="fallback" hidden></div>
 <button id="portrait-action" type="button" aria-label="Khai chiếu trực tiếp trên hình" aria-pressed="false" disabled><span aria-hidden="true" id="portrait-action-label">Chạm vào hình để khai chiếu</span></button>
@@ -345,7 +353,7 @@ Khâm thử!</textarea>
 </section>
 </main>
 <dialog id="qr-dialog" aria-labelledby="qr-title"><div class="qr-head"><h2 id="qr-title">Quét mã nhận chiếu</h2><button type="button" class="quiet" id="qr-close" aria-label="Đóng mã QR">×</button></div><p>Người nhận quét mã bằng camera để mở chiếu chỉ.</p><canvas id="qr-canvas" role="img" aria-label="Mã QR liên kết chiếu chỉ" hidden></canvas><p id="qr-status" role="status" aria-live="polite"></p><button class="primary" id="qr-save" type="button" disabled>Lưu ảnh QR</button><button class="secondary" id="qr-copy" type="button">Sao chép link</button></dialog>
-<footer>JUST4FUN · CHIẾU CHỈ 3D · v0.13.0</footer>
+<footer>JUST4FUN · CHIẾU CHỈ 3D · v0.13.1</footer>
 </div>
 <canvas id="cursor-smoke" aria-hidden="true" hidden></canvas>
 <script type="module">
