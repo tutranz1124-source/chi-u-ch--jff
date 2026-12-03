@@ -261,13 +261,30 @@ footer{text-align:center;color:#a9937a;font-size:11px;border-top:1px solid var(-
 
 /* A one-shot, inline royal reprimand; no modal, no new control. */
 #experience-caption.is-idle-ticket{color:#f2ce91;font-weight:600}
+
+/* Quiet decorative layers, well below the portrait's click surface. */
+.palace-incense{position:absolute;inset:0;pointer-events:none!important;z-index:3;overflow:hidden;opacity:.55}
+.palace-incense i{position:absolute;bottom:-11%;width:24%;height:27%;background:radial-gradient(ellipse at 40% 70%,#f2cc8b32,transparent 61%),radial-gradient(ellipse at 65% 35%,#d9ae6d26,transparent 65%);filter:blur(9px);animation:incense-rise 8s ease-in-out infinite;animation-play-state:paused;will-change:transform,opacity}
+.palace-incense i:first-child{left:-8%}
+.palace-incense i:last-child{right:-8%;animation-delay:-4s}
+@keyframes incense-rise{0%{transform:translateY(12%) scale(.8);opacity:0}35%{opacity:.75}100%{transform:translateY(-75%) scale(1.35);opacity:0}}
+.stage.incense-active:not(.is-open) .palace-incense i{animation-play-state:running}
+.stage.is-open .palace-incense,body.reading-open .palace-incense{opacity:0}
+#experience-caption.is-royal-quip{color:#f2ce91;font-weight:600}
+#experience-caption.is-idle-ticket::after{content:"VI PHẠM";display:inline-block;vertical-align:middle;margin:3px 6px;padding:2px 5px;border:2px double #db7668;border-radius:3px;color:#e9a196;background:#632a24;letter-spacing:.06em;font-size:9px;line-height:1.3;transform:rotate(-7deg);animation:ticket-imprint .28s ease-out both}
+@keyframes ticket-imprint{from{opacity:0;transform:scale(1.3) rotate(-10deg)}to{opacity:1;transform:scale(1) rotate(-7deg)}}
+.reading-seal{position:relative;overflow:visible}
+.reading-seal::after{content:"";position:absolute;inset:-15px;pointer-events:none;opacity:0;background:radial-gradient(circle at 12% 35%,#deb76a 0 1.6px,transparent 2.5px),radial-gradient(circle at 85% 25%,#ebc77e 0 2px,transparent 3px),radial-gradient(circle at 92% 74%,#c99848 0 1.6px,transparent 3px),radial-gradient(circle at 30% 90%,#edca80 0 2px,transparent 3px),radial-gradient(circle at 30% 8%,#e5b65a 0 1.5px,transparent 2.5px)}
+#reading.is-revealing .reading-seal::after{animation:seal-dust .48s .85s ease-out both}
+@keyframes seal-dust{0%{opacity:0;transform:scale(.55)}30%{opacity:.95}100%{opacity:0;transform:scale(1.65)}}
+@media(prefers-reduced-motion:reduce){.palace-incense{display:none}#experience-caption.is-idle-ticket::after,#reading.is-revealing .reading-seal::after{animation:none!important}}
 </style>
 </head>
 <body>
 <div class="shell">
 <header><div class="brand"><span class="seal" aria-hidden="true">旨</span> Chiếu chỉ</div><div class="header-actions"><button class="quiet" id="edit-jump" type="button">Soạn chiếu</button><button class="quiet" type="button" id="mode">Xem như người nhận</button></div></header>
 <main>
-<section class="experience" aria-label="Trải nghiệm khai chiếu"><div class="experience-head"><h2 id="experience-title">Xem trước chiếu chỉ</h2><span id="ceremony" aria-live="polite">Chưa mở</span></div><div class="stage photo-mode" aria-label="Mô hình chiếu chỉ 3D">
+<section class="experience" aria-label="Trải nghiệm khai chiếu"><div class="experience-head"><h2 id="experience-title">Xem trước chiếu chỉ</h2><span id="ceremony" aria-live="polite">Bệ hạ đang thiết triều</span></div><div class="stage photo-mode" aria-label="Mô hình chiếu chỉ 3D">
 <svg class="stage-art" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
 <defs><pattern id="lattice" width="46" height="46" patternUnits="userSpaceOnUse"><path d="M23 0 46 23 23 46 0 23Z M23 8 38 23 23 38 8 23Z" fill="none" stroke="currentColor" stroke-width=".65"/></pattern><radialGradient id="fade"><stop offset="0" stop-color="white" stop-opacity="0"/><stop offset=".62" stop-color="white" stop-opacity=".1"/><stop offset="1" stop-color="white" stop-opacity=".7"/></radialGradient><mask id="latticeFade"><rect width="800" height="800" fill="url(#fade)"/></mask></defs>
 <rect width="800" height="800" fill="url(#lattice)" mask="url(#latticeFade)"/>
@@ -275,7 +292,7 @@ footer{text-align:center;color:#a9937a;font-size:11px;border-top:1px solid var(-
 <path d="M40 145V40H145M50 116V50H116M655 40H760V145M684 50H750V116M40 655V760H145M50 684V750H116M655 760H760V655M684 750H750V684" stroke-width="2"/>
 <path d="M110 210q35-32 70 0t70 0m-155 8q50 30 100 0m355 364q35-32 70 0t70 0m-155 8q50 30 100 0" stroke-opacity=".65"/>
 </g></svg>
-<div class="stage-glow"></div>
+<div class="stage-glow"></div><div class="palace-incense" aria-hidden="true"><i></i><i></i></div>
 <div id="portrait-view"><img id="royal-photo" src="./royal-portrait.webp?v=1" alt="" aria-hidden="true" width="1024" height="1536" fetchpriority="high" decoding="async"><div id="scene"></div><img id="royal-hand" alt="" aria-hidden="true" hidden><div id="sparkles" aria-hidden="true"></div></div>
 <div id="fallback" hidden></div>
 <button id="portrait-action" type="button" aria-label="Khai chiếu trực tiếp trên hình" aria-pressed="false" disabled><span aria-hidden="true" id="portrait-action-label">Chạm vào hình để khai chiếu</span></button>
@@ -328,7 +345,7 @@ Khâm thử!</textarea>
 </section>
 </main>
 <dialog id="qr-dialog" aria-labelledby="qr-title"><div class="qr-head"><h2 id="qr-title">Quét mã nhận chiếu</h2><button type="button" class="quiet" id="qr-close" aria-label="Đóng mã QR">×</button></div><p>Người nhận quét mã bằng camera để mở chiếu chỉ.</p><canvas id="qr-canvas" role="img" aria-label="Mã QR liên kết chiếu chỉ" hidden></canvas><p id="qr-status" role="status" aria-live="polite"></p><button class="primary" id="qr-save" type="button" disabled>Lưu ảnh QR</button><button class="secondary" id="qr-copy" type="button">Sao chép link</button></dialog>
-<footer>JUST4FUN · CHIẾU CHỈ 3D · v0.12.3</footer>
+<footer>JUST4FUN · CHIẾU CHỈ 3D · v0.13.0</footer>
 </div>
 <canvas id="cursor-smoke" aria-hidden="true" hidden></canvas>
 <script type="module">
@@ -336,7 +353,7 @@ const message=document.querySelector('#message'),count=document.querySelector('#
 const stage=document.querySelector('#scene');
 const stageFrame=stage.closest('.stage'),ceremony=document.querySelector('#ceremony');
 const soundButton=document.querySelector('#sound'),soundLabel=document.querySelector('#sound-label');
-let soundEnabled=true,audio=null,audioMaster=null,lastGong=-Infinity;
+let soundEnabled=true,audio=null,audioMaster=null,lastGong=-Infinity,stampTimer=0;
 // Optional licensed local sound effect; use the synthesized gong if unavailable.
 const recordedGong=new Audio();
 recordedGong.preload='auto';
@@ -352,6 +369,7 @@ function stopRecordedGong(){
 }
 async function playCeremony(){
  if(!soundEnabled)return;
+ void prepareCeremonyAudio();
  const generation=++playbackGeneration;
  if(recordedAvailable){
   try{
@@ -372,12 +390,12 @@ function syncSound(){
  if(audioMaster&&audio){audioMaster.gain.setTargetAtTime(soundEnabled?.55:0,audio.currentTime,.04);}
 }
 soundButton.addEventListener('click',()=>{
- soundEnabled=!soundEnabled;if(!soundEnabled)stopRecordedGong();syncSound();
+ soundEnabled=!soundEnabled;if(!soundEnabled){stopRecordedGong();cancelSealSound();}syncSound();
  try{localStorage.setItem('imperial-scroll-sound',soundEnabled?'on':'off');}catch{}
 });
 syncSound();
-// Original synthesized bronze gong. No recordings or external audio files required.
-async function gong(){
+// Unlock during the existing opening gesture, even when a recorded gong is used.
+async function prepareCeremonyAudio(){
  if(!soundEnabled)return;
  try{
   const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
@@ -387,7 +405,28 @@ async function gong(){
    audioMaster.connect(limiter);limiter.connect(audio.destination);
   }
   if(audio.state==='suspended')await audio.resume();
-  if(!soundEnabled||!opened||audio.state!=='running')return;
+ }catch(error){console.debug('Ceremonial audio unavailable',error);}
+}
+function cancelSealSound(){if(stampTimer){clearTimeout(stampTimer);stampTimer=0;}}
+function playSealSound(){
+ if(!soundEnabled||!reading.open||!audio||audio.state!=='running'||!audioMaster)return;
+ try{
+  const now=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain();
+  osc.type='triangle';osc.frequency.setValueAtTime(150,now);osc.frequency.exponentialRampToValueAtTime(52,now+.09);
+  gain.gain.setValueAtTime(.001,now);gain.gain.linearRampToValueAtTime(.38,now+.006);gain.gain.exponentialRampToValueAtTime(.001,now+.16);
+  osc.connect(gain);gain.connect(audioMaster);osc.start(now);osc.stop(now+.17);osc.onended=()=>{osc.disconnect();gain.disconnect();};
+  const buffer=audio.createBuffer(1,Math.floor(audio.sampleRate*.09),audio.sampleRate),samples=buffer.getChannelData(0);
+  for(let i=0;i<samples.length;i++)samples[i]=(Math.random()*2-1)*Math.exp(-i/(audio.sampleRate*.012));
+  const hit=audio.createBufferSource(),filter=audio.createBiquadFilter(),level=audio.createGain();hit.buffer=buffer;filter.type='lowpass';filter.frequency.value=1350;level.gain.value=.26;
+  hit.connect(filter);filter.connect(level);level.connect(audioMaster);hit.start(now);hit.onended=()=>{hit.disconnect();filter.disconnect();level.disconnect();};
+ }catch(error){console.debug('Seal sound unavailable',error);}
+}
+// Original synthesized bronze gong. No recordings or external audio files required.
+async function gong(){
+ if(!soundEnabled)return;
+ try{
+  await prepareCeremonyAudio();
+  if(!soundEnabled||!opened||!audio||audio.state!=='running')return;
   const now=audio.currentTime;if(now-lastGong<.45)return;lastGong=now;
   const bus=audio.createGain();bus.gain.value=.85;bus.connect(audioMaster);
   // Inharmonic resonances of a struck metal plate, with high modes decaying first.
@@ -466,7 +505,7 @@ recipientName.value=initial.to;senderName.value=initial.from;
 if(initial.to||initial.from)document.querySelector('#personalize').open=true;
 for(const input of themeInputs)input.checked=input.value===selectedTheme;
 let receiver=incomingLink,draftWritable=!incomingLink,draftTimer=0;
-let syncIdleTicket=()=>{};
+let syncIdleTicket=()=>{},royalOpen=()=>{},royalClose=()=>{};
 function viewMode(value){
  receiver=value;document.body.classList.toggle('receiver',value);
  mode.textContent=value?'Tạo chiếu của bạn':'Xem như người nhận';
@@ -508,13 +547,13 @@ function persistDraft(){
  if(!draftWritable)return;
  try{
   localStorage.setItem(DRAFT_KEY,JSON.stringify({version:1,text:message.value.slice(0,MAX),theme:selectedTheme,to:cleanName(recipientName.value),from:cleanName(senderName.value)}));
-  draftStatus.textContent='Đã lưu bản nháp trên thiết bị.';
+  draftStatus.textContent='Sử quan đã ghi chép bản nháp trên thiết bị.';
  }catch{draftStatus.textContent='Không thể lưu bản nháp trên thiết bị.';}
 }
 function draftChanged(){
  if(!draftWritable)return;
  if(draftTimer)clearTimeout(draftTimer);
- draftStatus.textContent='Đang lưu bản nháp…';
+ draftStatus.textContent='Sử quan đang ghi chép…';
  draftTimer=setTimeout(persistDraft,450);
 }
 function replaceComposer(data){
@@ -625,6 +664,7 @@ function showFocusedScroll(){
  fitReadingText();
  // Force a fresh one-shot CSS reveal after every opening.
  reading.classList.add('is-revealing');
+ royalOpen();
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&typeof reading.animate==='function'){
   const dest=reading.getBoundingClientRect();
   const valid=origin&&origin.width>0&&origin.height>0&&dest.width>0&&dest.height>0;
@@ -648,6 +688,7 @@ function finishReadingClose(){
  // Native dialog close events are queued; clean up immediately for rapid replays.
  if(reading.open||!document.body.classList.contains('reading-open'))return;
  document.body.classList.remove('reading-open');
+ cancelSealSound();royalClose(replayPending);
  reading.classList.remove('is-revealing');
  if(readingFitFrame){cancelAnimationFrame(readingFitFrame);readingFitFrame=0;}
  if(focusAnimation){focusAnimation.cancel();focusAnimation=null;}
@@ -672,7 +713,7 @@ reading.addEventListener('click',event=>{
 reading.addEventListener('close',finishReadingClose);
 function refresh(){count.textContent=message.value.length+' / '+MAX;
  for(const id of ['share','native-share','save-png','show-qr'])document.querySelector('#'+id).disabled=!message.value.trim();
- document.querySelector('#input-help').textContent=message.value.trim()?'Tự động căn chữ':'Nhập nội dung để gửi chiếu';
+ document.querySelector('#input-help').textContent=royalInputHint(message.value);
  applyReaderTheme();
  if(reading.open){readingText.textContent=decreeText();scheduleReadingFit();}
  redraw();
@@ -694,9 +735,9 @@ function flip(){
  portraitActionLabel.textContent=opened?'Thu chiếu':'Chạm vào hình để khai chiếu';
  toggle.textContent=opened?'Thu chiếu lại':'Xem trước chiếu';hint.textContent=opened?'Thu chiếu':'Khai chiếu';
  focusPending=opened;readButton.hidden=true;
- stageFrame.classList.toggle('is-open',opened);ceremony.textContent=opened?'Đã khai chiếu':'Chưa mở';
+ stageFrame.classList.toggle('is-open',opened);ceremony.textContent=opened?'Đã khai chiếu':'Chờ thiết triều';
  if(opened){void playCeremony();sparkleBurst();}else{
-  stopRecordedGong();stopSparkles();
+  stopRecordedGong();stopSparkles();cancelSealSound();
   if(reading.open)closeReading();
  }
  setOpen(opened);
@@ -729,7 +770,7 @@ function shareUrl(data,compact=false){
 async function copyLink(url,target){
  try{
   if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable');
-  await navigator.clipboard.writeText(url);target.textContent='Đã sao chép liên kết.';
+  await navigator.clipboard.writeText(url);target.textContent='Đã lệnh truyền tin — liên kết đã được sao chép.';
  }catch{
   window.prompt('Sao chép đường dẫn chiếu chỉ:',url);target.textContent='Bạn có thể sao chép liên kết từ hộp thoại.';
  }
@@ -802,11 +843,11 @@ function saveBlob(blob,name){
  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),30000);
 }
 async function exportPNG(button,target){
- const data=snapshotDecree();button.disabled=true;target.textContent='Đang tạo ảnh…';
+ const data=snapshotDecree();button.disabled=true;target.textContent='Triều đình đang sao lục ngự chỉ…';
  try{
   if(document.fonts?.load)await Promise.race([document.fonts.load('600 60px "Noto Serif"',composeDecree(data.text,data.to,data.from)).catch(()=>{}),new Promise(r=>setTimeout(r,1200))]);
-  const blob=await canvasBlob(renderExport(data));saveBlob(blob,'chieu-chi-'+data.theme+'.png');target.textContent='Đã tạo ảnh PNG.';
- }catch(error){console.error('PNG export failed',error);target.textContent='Không thể xuất ảnh. Hãy thử lại.';}
+  const blob=await canvasBlob(renderExport(data));saveBlob(blob,'chieu-chi-'+data.theme+'.png');target.textContent='Đã cấp bản sao có công chứng của triều đình (PNG).';
+ }catch(error){console.error('PNG export failed',error);target.textContent='Triều đình gặp biến: chưa xuất được ảnh. Hãy thử lại.';}
  finally{button.disabled=button.id==='save-png'&&!message.value.trim();}
 }
 function loadQrEncoder(){
@@ -826,7 +867,7 @@ async function showQr(){
  const data=snapshotDecree(),generation=++qrGeneration;
  const regular=shareUrl(data),compact=shareUrl(data,true);
  qrLink=regular.length<=compact.length?regular:compact;
- qrCanvas.hidden=true;qrSave.disabled=true;qrStatus.textContent='Đang tạo mã QR…';qrDialog.showModal();
+ qrCanvas.hidden=true;qrSave.disabled=true;qrStatus.textContent='Đang khắc mã truyền tin…';qrDialog.showModal();syncIdleTicket();
  try{
   const encode=await loadQrEncoder();
   if(generation!==qrGeneration||!qrDialog.open)return;
@@ -950,25 +991,100 @@ function createIdleTicket({eligible,show,hide,now,schedule,cancel}){
  }
  return {activity,clear};
 }
+function royalInputHint(text){
+ const trimmed=text.trim(),words=trimmed.split(/\s+/).filter(Boolean).length;
+ if(!trimmed)return 'Vô tự thiên thư à? Khanh chưa có gì để tâu.';
+ if(text.length>=MAX)return 'Khanh đang viết chiếu hay viết luận văn?';
+ if(words<=2)return 'Tốn giấy của trẫm!';
+ return 'Tự động căn chữ';
+}
+// Caption has one owner at a time, preventing overlapping quips and idle notices.
+function createRoyalCaption({show,hide,schedule,cancel}){
+ let owner='',timer=null;
+ function clear(expected){
+  if(expected&&owner!==expected)return;
+  if(timer!==null){cancel(timer);timer=null;}
+  if(owner){owner='';hide();}
+ }
+ function announce(key,text,duration=4500){
+  if(owner==='ticket'&&key!=='ticket')return false;
+  clear();owner=key;show(key,text);
+  if(duration>0)timer=schedule(()=>{timer=null;clear(key);},duration);
+  return true;
+ }
+ return {announce,clear};
+}
 function installIdleTicket(){
  const caption=document.querySelector('#experience-caption'),original=caption.textContent;
  caption.setAttribute('aria-live','polite');
+ const royal=createRoyalCaption({
+  show:(key,text)=>{caption.textContent=text;caption.classList.toggle('is-idle-ticket',key==='ticket');caption.classList.toggle('is-royal-quip',key!=='ticket');},
+  hide:()=>{caption.textContent=original;caption.classList.remove('is-idle-ticket','is-royal-quip');},
+  schedule:(fn,ms)=>setTimeout(fn,ms),cancel:id=>clearTimeout(id)
+ });
+ let openTimes=[],readerOpenedAt=0,repeatNotice=false,lastFaceNotice=-Infinity,faceDistance=0,faceSince=0,lastFace=null;
+ const canQuip=()=>!opened&&!reading.open&&!qrDialog.open&&!document.hidden;
+ function quip(key,text){if(canQuip())royal.announce(key,text);}
+ royalOpen=()=>{
+  royal.clear();
+  const now=performance.now();readerOpenedAt=now;
+  openTimes=openTimes.filter(t=>now-t<=60000);openTimes.push(now);
+  if(openTimes.length>=3&&!repeatNotice){
+   repeatNotice=true;document.querySelector('#reader-status').textContent='Khanh đọc không hiểu hay sao?';
+  }
+ };
+ royalClose=isReplay=>{
+  const quick=readerOpenedAt>0&&performance.now()-readerOpenedAt<1800;
+  readerOpenedAt=0;
+  if(quick&&!isReplay)queueMicrotask(()=>quip('quick','Trẫm cho phép khanh lui chưa?'));
+ };
+ const seal=reading.querySelector('.reading-seal');
+ seal.addEventListener('animationstart',event=>{
+  if(event.target!==seal||event.animationName!=='imperial-seal')return;
+  cancelSealSound();
+  // The impact is at 58% of the .48-second stamp animation.
+  stampTimer=setTimeout(()=>{stampTimer=0;playSealSound();},278);
+ });
+ stageFrame.addEventListener('pointermove',event=>{
+  if(event.pointerType!=='mouse'||!canQuip()||!stageFrame.classList.contains('photo-mode')){lastFace=null;faceDistance=0;return;}
+  const rect=document.querySelector('#portrait-view').getBoundingClientRect();
+  if(!rect.width||!rect.height)return;
+  const x=(event.clientX-rect.left)/rect.width,y=(event.clientY-rect.top)/rect.height,now=performance.now();
+  // Approximate the face region of the existing portrait, not biometric detection.
+  if(x<.19||x>.68||y<.12||y>.40){lastFace=null;faceDistance=0;return;}
+  if(!lastFace||now-faceSince>2600){lastFace={x,y};faceDistance=0;faceSince=now;return;}
+  faceDistance+=Math.hypot(x-lastFace.x,y-lastFace.y);lastFace={x,y};
+  if(faceDistance>.95&&now-lastFaceNotice>30000){lastFaceNotice=now;faceDistance=0;quip('face','Đừng có chọc trẫm!');}
+ },{passive:true});
+ const hour=new Date().getHours();
+ if(hour<5)quip('night','Giờ này còn chưa ngủ, mai tính xin nghỉ à?');
  const ticket=createIdleTicket({
   eligible:()=>!receiver&&!opened&&!reading.open&&!qrDialog.open&&!document.hidden,
-  show:()=>{caption.textContent='Vua đã ban cho bạn 1 ticket vì đã rảnh mà không làm đơn.';caption.classList.add('is-idle-ticket');},
-  hide:()=>{caption.textContent=original;caption.classList.remove('is-idle-ticket');},
+  show:()=>royal.announce('ticket','Vua đã ban cho bạn 1 ticket vì đã rảnh mà không làm đơn.',0),
+  hide:()=>royal.clear('ticket'),
   now:()=>performance.now(),schedule:(fn,ms)=>setTimeout(fn,ms),cancel:id=>clearTimeout(id)
  });
- syncIdleTicket=ticket.activity;
+ syncIdleTicket=()=>{ticket.activity();if(!canQuip())royal.clear();};
  for(const event of ['pointerdown','pointermove','keydown','input','scroll'])window.addEventListener(event,ticket.activity,{passive:true,capture:true});
- document.addEventListener('visibilitychange',ticket.activity);
- window.addEventListener('pagehide',ticket.clear);
+ document.addEventListener('visibilitychange',syncIdleTicket);
+ window.addEventListener('pagehide',()=>{ticket.clear();royal.clear();cancelSealSound();});
  window.addEventListener('pageshow',ticket.activity);
  qrDialog.addEventListener('close',ticket.activity);
  qrDialog.addEventListener('cancel',ticket.clear);
  ticket.activity();
 }
 installIdleTicket();
+// Pause the two lightweight ambient wisps when the stage is off-screen or hidden.
+function installIncense(){
+ let onScreen=true;
+ function sync(){stageFrame.classList.toggle('incense-active',onScreen&&!document.hidden);}
+ if(typeof IntersectionObserver==='function'){
+  const observer=new IntersectionObserver(entries=>{onScreen=entries.some(e=>e.isIntersecting);sync();});
+  observer.observe(stageFrame);
+ }
+ document.addEventListener('visibilitychange',sync);sync();
+}
+installIncense();
 refresh();
 // UI activation does not depend on external assets or WebGL.
 portraitAction.disabled=false;hint.disabled=false;toggle.disabled=false;
@@ -1430,7 +1546,7 @@ renderer.domElement.addEventListener('webglcontextlost',event=>{
  observer?.disconnect();window.removeEventListener('resize',resize);
  stage.hidden=true;scrollScreenBounds=()=>null;redraw=()=>{};
  setOpen=value=>{if(value)openingFinished();else rollBackFinished();};
- status.textContent='Đồ họa 3D bị gián đoạn; vẫn có thể chạm hình để đọc chiếu.';
+ status.textContent='Triều đình đang gặp biến: đồ họa 3D gián đoạn. Vẫn có thể chạm hình để đọc chiếu.';
  if(opened)openingFinished();else rollBackFinished();
 });
 }catch(error){
@@ -1447,7 +1563,7 @@ renderer.domElement.addEventListener('webglcontextlost',event=>{
  toggle.disabled=false;hint.disabled=false;portraitAction.disabled=false;hint.textContent='Mở chiếu';
  scrollScreenBounds=()=>null;setOpen=value=>{if(value)openingFinished();else rollBackFinished();};
  redraw=()=>{};
- status.textContent='Chế độ 3D chưa khả dụng; vẫn có thể chạm hình để đọc chiếu.';
+ status.textContent='Triều đình đang gặp biến: 3D chưa khả dụng. Vẫn có thể chạm hình để đọc chiếu.';
 }
 </script>
 </body>
