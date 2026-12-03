@@ -231,6 +231,23 @@ footer{text-align:center;color:#a9937a;font-size:11px;border-top:1px solid var(-
 #reading .primary:hover,#reading .reading-close:hover{filter:brightness(1.12)}
 #reading button:focus-visible{outline-color:var(--decree-accent,#80501c)}
 @media(max-width:480px){.personal-fields input{font-size:16px}.theme-tile{padding:7px;gap:6px}.theme-label{font-size:10px}}
+
+/* Sharing is available both from the composer and the finished decree. */
+.share-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.share-tools .secondary{padding:10px 5px;font-size:12px}
+.reader-actions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}
+#reading .reader-actions .primary{padding:9px 12px;min-height:44px;font-size:12px}
+.reader-status{width:100%;text-align:center;font:500 12px/1.5 var(--sans);color:var(--decree-ink,#321e13);overflow-wrap:anywhere}
+.reader-status:empty{display:none}
+#qr-dialog{width:min(92vw,420px);max-height:90dvh;overflow:auto;padding:20px;border:1px solid #b69259;border-radius:14px;background:#241c17;color:#f8eee1;box-shadow:0 18px 80px #0008}
+#qr-dialog::backdrop{background:#130d0bd1;backdrop-filter:blur(5px)}
+.qr-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.qr-head h2{font:600 22px/1.4 var(--serif);color:#f2d6a4;margin:0}
+#qr-dialog p{font-size:13px;line-height:1.6;color:var(--muted)}
+#qr-canvas{display:block;max-width:100%;height:auto;margin:14px auto;background:#fff;image-rendering:pixelated}
+#qr-dialog>.primary,#qr-dialog>.secondary{width:100%;margin-top:8px}
+@media(max-width:540px){#reading .reader-actions .primary{padding:8px 9px;font-size:11px}.reading-foot{gap:7px}.reader-actions{flex:1;gap:5px}}
+@media(max-height:450px){#reading .reader-actions .primary{min-height:40px}}
 </style>
 </head>
 <body>
@@ -256,7 +273,7 @@ footer{text-align:center;color:#a9937a;font-size:11px;border-top:1px solid var(-
  <div class="reading-paper">
   <div class="reading-head"><div class="reading-kicker">Phụng chỉ</div><div class="reading-title-line"><svg class="reading-ornament" viewBox="0 0 116 58" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 35 C18 35 16 12 35 12 C48 12 51 24 43 29 C35 35 28 25 35 21 M43 29 C61 42 80 29 81 15 L87 5 L90 16 L100 13 L96 23 C109 26 110 36 101 39 L88 39 Q82 48 70 47 Q55 46 48 38 M70 47 Q80 54 86 47 M57 40 L51 49 M95 30 L99 30 M8 49 Q16 42 23 49 Q32 55 39 49"/><path d="M4 56H112" opacity=".45"/></svg><h2 id="read-title">CHIẾU CHỈ</h2><svg class="reading-ornament" viewBox="0 0 116 58" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 35 C18 35 16 12 35 12 C48 12 51 24 43 29 C35 35 28 25 35 21 M43 29 C61 42 80 29 81 15 L87 5 L90 16 L100 13 L96 23 C109 26 110 36 101 39 L88 39 Q82 48 70 47 Q55 46 48 38 M70 47 Q80 54 86 47 M57 40 L51 49 M95 30 L99 30 M8 49 Q16 42 23 49 Q32 55 39 49"/><path d="M4 56H112" opacity=".45"/></svg></div><button type="button" class="reading-close" id="reading-close" aria-label="Thu chiếu và đóng" autofocus>×</button></div>
   <div class="reading-body" id="reading-body"><p id="reading-text"></p></div>
-  <div class="reading-foot"><span class="reading-seal" aria-hidden="true"><span>御</span><span>旨</span></span><form method="dialog"><button class="primary" type="submit">Thu chiếu</button></form></div>
+  <div class="reading-foot"><span class="reading-seal" aria-hidden="true"><span>御</span><span>旨</span></span><div class="reader-actions"><button class="primary" type="button" id="reader-save">Lưu ảnh</button><button class="primary" type="button" id="reader-share">Chia sẻ</button><button class="primary" type="button" id="replay">Phát lại</button><form method="dialog"><button class="primary" type="submit">Thu chiếu</button></form></div><span id="reader-status" class="reader-status" role="status" aria-live="polite"></span></div>
  </div>
 </dialog>
 </section>
@@ -292,11 +309,13 @@ Khâm thử!</textarea>
 <div class="counter"><span id="input-help">Tự động căn chữ</span><span id="count">0 / 280</span></div></div>
 <details class="personalize" id="personalize"><summary>Cá nhân hóa <span>Tùy chọn</span></summary><div class="personal-fields"><label for="recipient-name">Người nhận</label><input id="recipient-name" maxlength="48" placeholder="Ví dụ: Ái khanh" autocomplete="off"><label for="sender-name">Người ban chiếu</label><input id="sender-name" maxlength="48" placeholder="Ví dụ: Trẫm" autocomplete="off"><small>Thông tin này sẽ nằm trong chiếu và liên kết chia sẻ.</small></div></details>
 <div class="panel-actions"><button class="primary" id="share" type="button">Sao chép link gửi chiếu</button>
-<button class="secondary" id="toggle" type="button" aria-pressed="false" disabled>Xem trước chiếu</button></div>
+<button class="secondary" id="toggle" type="button" aria-pressed="false" disabled>Xem trước chiếu</button>
+<div class="share-tools"><button class="secondary" id="native-share" type="button">Chia sẻ</button><button class="secondary" id="save-png" type="button">Lưu PNG</button><button class="secondary" id="show-qr" type="button">Mã QR</button></div></div>
 <p id="status" role="status" aria-live="polite"></p>
 </section>
 </main>
-<footer>JUST4FUN · CHIẾU CHỈ 3D · v0.10.0</footer>
+<dialog id="qr-dialog" aria-labelledby="qr-title"><div class="qr-head"><h2 id="qr-title">Quét mã nhận chiếu</h2><button type="button" class="quiet" id="qr-close" aria-label="Đóng mã QR">×</button></div><p>Người nhận quét mã bằng camera để mở chiếu chỉ.</p><canvas id="qr-canvas" role="img" aria-label="Mã QR liên kết chiếu chỉ" hidden></canvas><p id="qr-status" role="status" aria-live="polite"></p><button class="primary" id="qr-save" type="button" disabled>Lưu ảnh QR</button><button class="secondary" id="qr-copy" type="button">Sao chép link</button></dialog>
+<footer>JUST4FUN · CHIẾU CHỈ 3D · v0.11.0</footer>
 </div>
 <script type="module">
 const message=document.querySelector('#message'),count=document.querySelector('#count'),toggle=document.querySelector('#toggle'),status=document.querySelector('#status'),hint=document.querySelector('#hint'),fallback=document.querySelector('#fallback');
@@ -385,7 +404,23 @@ const themeInputs=Array.from(themeGrid.querySelectorAll('input[name="decree-them
 function safeTheme(value){return Object.hasOwn(THEMES,value)?value:'gold';}
 function cleanName(value){return String(value??'').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().slice(0,48);}
 function decodeDecree(params){
+ // Compact payloads keep long Vietnamese messages within QR capacity.
+ // Normal legacy links still use the existing text/theme/to/from fields.
+ const compact=params.get('d');
+ if(compact&&compact.length<=2800&&/^[A-Za-z0-9_-]+$/.test(compact)){
+  try{
+   const binary=atob(compact.replace(/-/g,'+').replace(/_/g,'/'));
+   const decoded=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(binary,c=>c.charCodeAt(0))));
+   if(Array.isArray(decoded)&&decoded.length===4&&decoded.every(v=>typeof v==='string')){
+    return {text:decoded[0].slice(0,MAX),theme:safeTheme(decoded[1]),to:cleanName(decoded[2]),from:cleanName(decoded[3])};
+   }
+  }catch{}
+ }
  return {text:params.has('text')?(params.get('text')??'').slice(0,MAX):null,theme:safeTheme(params.get('theme')),to:cleanName(params.get('to')),from:cleanName(params.get('from'))};
+}
+function encodeCompact(text,theme,to,from){
+ const bytes=new TextEncoder().encode(JSON.stringify([text.slice(0,MAX),safeTheme(theme),cleanName(to),cleanName(from)]));
+ return btoa(Array.from(bytes,b=>String.fromCharCode(b)).join('')).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 }
 function encodeDecree(text,theme,to,from){
  const payload=new URLSearchParams({text:text.slice(0,MAX)});
@@ -411,8 +446,13 @@ function viewMode(value){
 }
 document.querySelector('#edit-jump').addEventListener('click',()=>{document.querySelector('#composer').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});});
 viewMode(receiver);
-let redraw=()=>{}, setOpen=value=>{if(value)openingFinished();}, opened=false;
-let focusPending=false,focusAnimation=null,scrollScreenBounds=()=>null;
+let redraw=()=>{}, setOpen=value=>{if(value)openingFinished();else rollBackFinished();}, opened=false;
+let focusPending=false,focusAnimation=null,scrollScreenBounds=()=>null,replayPending=false;
+function rollBackFinished(){
+ if(!replayPending)return;
+ replayPending=false;
+ queueMicrotask(()=>{if(!opened&&!reading.open)flip();});
+}
 const portraitAction=document.querySelector('#portrait-action'),portraitActionLabel=document.querySelector('#portrait-action-label');
 let focusReturn=null;
 function activatePortrait(){
@@ -510,6 +550,7 @@ function showFocusedScroll(){
  const origin=scrollScreenBounds();
  applyReaderTheme();
  readingText.textContent=decreeText();
+ document.querySelector('#reader-status').textContent='';
  reading.classList.remove('is-revealing');
  reading.showModal();
  document.body.classList.add('reading-open');
@@ -563,7 +604,7 @@ reading.addEventListener('click',event=>{
 });
 reading.addEventListener('close',finishReadingClose);
 function refresh(){count.textContent=message.value.length+' / '+MAX;
- document.querySelector('#share').disabled=!message.value.trim();
+ for(const id of ['share','native-share','save-png','show-qr'])document.querySelector('#'+id).disabled=!message.value.trim();
  document.querySelector('#input-help').textContent=message.value.trim()?'Tự động căn chữ':'Nhập nội dung để gửi chiếu';
  applyReaderTheme();
  if(reading.open){readingText.textContent=decreeText();scheduleReadingFit();}
@@ -580,7 +621,7 @@ document.querySelector('#random-preset').addEventListener('click',()=>{
 });
 document.querySelector('#clear-message').addEventListener('click',()=>{message.value='';matchPreset();refresh();message.focus();});
 function flip(){
- opened=!opened;toggle.setAttribute('aria-pressed',String(opened));hint.setAttribute('aria-pressed',String(opened));
+ opened=!opened;if(opened)replayPending=false;toggle.setAttribute('aria-pressed',String(opened));hint.setAttribute('aria-pressed',String(opened));
  portraitAction.setAttribute('aria-pressed',String(opened));
  portraitAction.setAttribute('aria-label',opened?'Thu chiếu trực tiếp trên hình':'Khai chiếu trực tiếp trên hình');
  portraitActionLabel.textContent=opened?'Thu chiếu':'Chạm vào hình để khai chiếu';
@@ -604,11 +645,146 @@ mode.addEventListener('click',()=>{
  viewMode(!receiver);
  if(receiver)document.querySelector('.experience').scrollIntoView({block:'start'});
 });
-document.querySelector('#share').addEventListener('click',async()=>{
- if(!message.value.trim())return;
- const url=new URL(location.href);url.hash=encodeDecree(content(),selectedTheme,recipientName.value,senderName.value);
- try{await navigator.clipboard.writeText(url.href);status.textContent='Đã sao chép. Gửi link cho người nhận để họ tự khai chiếu.';}
- catch{window.prompt('Sao chép đường dẫn chiếu chỉ:',url.href);}
+// Export and share operate on immutable snapshots, independently of Three.js.
+const readerStatus=document.querySelector('#reader-status');
+const qrDialog=document.querySelector('#qr-dialog'),qrCanvas=document.querySelector('#qr-canvas'),qrStatus=document.querySelector('#qr-status'),qrSave=document.querySelector('#qr-save');
+let qrLink='',qrGeneration=0,qrLoading=null;
+function snapshotDecree(){
+ return {text:content(),theme:selectedTheme,to:cleanName(recipientName.value),from:cleanName(senderName.value)};
+}
+function shareUrl(data,compact=false){
+ const url=new URL(location.href);url.search='';
+ url.hash=compact?'d='+encodeCompact(data.text,data.theme,data.to,data.from):encodeDecree(data.text,data.theme,data.to,data.from);
+ return url.href;
+}
+async function copyLink(url,target){
+ try{
+  if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable');
+  await navigator.clipboard.writeText(url);target.textContent='Đã sao chép liên kết.';
+ }catch{
+  window.prompt('Sao chép đường dẫn chiếu chỉ:',url);target.textContent='Bạn có thể sao chép liên kết từ hộp thoại.';
+ }
+}
+async function nativeShare(target){
+ const data=snapshotDecree(),url=shareUrl(data);
+ if(typeof navigator.share==='function'){
+  try{await navigator.share({title:'Chiếu chỉ',text:'Bệ hạ ban chiếu!',url});target.textContent='Đã mở chia sẻ.';return;}
+  catch(error){if(error?.name==='AbortError')return;}
+ }
+ await copyLink(url,target);
+}
+function exportWrap(context,value,width){
+ const out=[];
+ for(const para of value.split(/\r?\n/)){
+  let line='';
+  for(const word of para.split(/\s+/)){
+   const candidate=line?line+' '+word:word;
+   if(context.measureText(candidate).width<=width){line=candidate;continue;}
+   if(line){out.push(line);line='';}
+   for(const c of Array.from(word)){
+    if(line&&context.measureText(line+c).width>width){out.push(line);line='';}
+    line+=c;
+   }
+  }
+  out.push(line);
+ }
+ return out;
+}
+function renderExport(data){
+ const t=THEMES[safeTheme(data.theme)],text=composeDecree(data.text,data.to,data.from);
+ const canvas=document.createElement('canvas'),w=1600;
+ // Extra vertical space for intentionally multiline messages, bounded for mobile memory.
+ const h=Math.max(2000,Math.min(6000,700+text.split(/\r?\n/).length*24));
+ canvas.width=w;canvas.height=h;
+ const c=canvas.getContext('2d');if(!c)throw Error('Canvas unavailable');
+ const foil=c.createLinearGradient(0,0,w,h);
+ [0,.27,.52,.77,1].forEach((v,i)=>foil.addColorStop(v,t.foil[[0,2,1,2,3][i]]));
+ c.fillStyle=foil;c.fillRect(0,0,w,h);
+ const paper=c.createRadialGradient(w/2,h*.43,40,w/2,h*.45,h*.67);
+ paper.addColorStop(0,t.paper[1]);paper.addColorStop(.65,t.paper[2]);paper.addColorStop(1,t.paper[3]);
+ c.fillStyle=paper;c.fillRect(40,40,w-80,h-80);
+ c.fillStyle=t.dark?'#ffffff08':'#73431809';
+ for(let y=46;y<h-40;y+=6)c.fillRect(40,y,w-80,1);
+ for(let x=46;x<w-40;x+=7)c.fillRect(x,40,1,h-80);
+ c.strokeStyle=t.line;c.lineWidth=3;c.strokeRect(56,56,w-112,h-112);c.strokeRect(68,68,w-136,h-136);
+ c.textAlign='center';c.textBaseline='middle';
+ const font='"Noto Serif", Georgia, serif';
+ c.fillStyle=t.accent;c.font='700 36px '+font;c.fillText('PHỤNG CHỈ',w/2,130);
+ c.font='700 100px '+font;c.fillText('CHIẾU CHỈ',w/2,240);
+ c.beginPath();c.moveTo(220,335);c.lineTo(w-220,335);c.stroke();
+ const width=w-300,height=h-780;
+ const size=largestFittingFont(3,240,n=>{
+  c.font='600 '+n+'px '+font;
+  return exportWrap(c,text,width).length*n*1.42<=height;
+ });
+ c.font='600 '+size+'px '+font;c.fillStyle=t.ink;
+ const lines=exportWrap(c,text,width),step=Math.min(size*1.42,height/Math.max(1,lines.length));
+ if(step<size)c.font='600 '+Math.max(1,step*.8)+'px '+font;
+ let y=365+height/2-(lines.length-1)*step/2;
+ for(const line of lines){c.fillText(line,w/2,y,width);y+=step;}
+ c.save();c.translate(w/2,h-260);c.rotate(-.075);c.fillStyle=t.seal;c.fillRect(-84,-84,168,168);c.strokeStyle=t.foil[2];c.lineWidth=6;c.strokeRect(-72,-72,144,144);c.fillStyle='#ffe1a7';c.font='700 58px serif';c.fillText('御',0,-32);c.fillText('旨',0,32);c.restore();
+ return canvas;
+}
+function canvasBlob(canvas){
+ return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('PNG unavailable')),'image/png'));
+}
+function saveBlob(blob,name){
+ const href=URL.createObjectURL(blob),a=document.createElement('a');a.href=href;a.download=name;
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),30000);
+}
+async function exportPNG(button,target){
+ const data=snapshotDecree();button.disabled=true;target.textContent='Đang tạo ảnh…';
+ try{
+  if(document.fonts?.load)await Promise.race([document.fonts.load('600 60px "Noto Serif"',composeDecree(data.text,data.to,data.from)).catch(()=>{}),new Promise(r=>setTimeout(r,1200))]);
+  const blob=await canvasBlob(renderExport(data));saveBlob(blob,'chieu-chi-'+data.theme+'.png');target.textContent='Đã tạo ảnh PNG.';
+ }catch(error){console.error('PNG export failed',error);target.textContent='Không thể xuất ảnh. Hãy thử lại.';}
+ finally{button.disabled=button.id==='save-png'&&!message.value.trim();}
+}
+function loadQrEncoder(){
+ if(typeof window.qrcode==='function')return Promise.resolve(window.qrcode);
+ if(!qrLoading){
+  qrLoading=new Promise((resolve,reject)=>{
+   const script=document.createElement('script');script.src=new URL('./vendor/qrcode.js',document.baseURI).href;
+   script.onload=()=>{if(typeof window.qrcode==='function')resolve(window.qrcode);else{script.remove();reject(Error('QR encoder unavailable'));}};
+   script.onerror=()=>{script.remove();reject(Error('QR encoder could not load'));};
+   document.head.appendChild(script);
+  }).catch(error=>{qrLoading=null;throw error;});
+ }
+ return qrLoading;
+}
+async function showQr(){
+ if(!message.value.trim()||qrDialog.open)return;
+ const data=snapshotDecree(),generation=++qrGeneration;
+ const regular=shareUrl(data),compact=shareUrl(data,true);
+ qrLink=regular.length<=compact.length?regular:compact;
+ qrCanvas.hidden=true;qrSave.disabled=true;qrStatus.textContent='Đang tạo mã QR…';qrDialog.showModal();
+ try{
+  const encode=await loadQrEncoder();
+  if(generation!==qrGeneration||!qrDialog.open)return;
+  const qr=encode(0,qrLink.length>1700?'L':'M');qr.addData(qrLink,'Byte');qr.make();
+  const count=qr.getModuleCount(),quiet=4,scale=Math.max(4,Math.floor(900/(count+quiet*2)));
+  qrCanvas.width=qrCanvas.height=(count+quiet*2)*scale;
+  const c=qrCanvas.getContext('2d');if(!c)throw Error('Canvas unavailable');
+  c.fillStyle='#fff';c.fillRect(0,0,qrCanvas.width,qrCanvas.height);c.fillStyle='#000';
+  for(let row=0;row<count;row++)for(let col=0;col<count;col++)if(qr.isDark(row,col))c.fillRect((col+quiet)*scale,(row+quiet)*scale,scale,scale);
+  qrCanvas.hidden=false;qrSave.disabled=false;
+  qrStatus.textContent=qrLink.length>1000?'Mã có nhiều dữ liệu. Mở ảnh QR để quét rõ hơn.':'';
+ }catch(error){if(generation!==qrGeneration||!qrDialog.open)return;qrStatus.textContent='Không tạo được QR. Bạn vẫn có thể sao chép link.';}
+}
+document.querySelector('#share').addEventListener('click',()=>{if(message.value.trim())void copyLink(shareUrl(snapshotDecree()),status);});
+document.querySelector('#native-share').addEventListener('click',()=>{if(message.value.trim())void nativeShare(status);});
+document.querySelector('#reader-share').addEventListener('click',()=>{void nativeShare(readerStatus);});
+for(const [id,target] of [['save-png',status],['reader-save',readerStatus]]){
+ const button=document.querySelector('#'+id);button.addEventListener('click',()=>{if(!button.disabled)void exportPNG(button,target);});
+}
+document.querySelector('#show-qr').addEventListener('click',showQr);
+document.querySelector('#qr-close').addEventListener('click',()=>qrDialog.close());
+qrDialog.addEventListener('close',()=>{if(!qrDialog.open)qrGeneration++;});
+document.querySelector('#qr-copy').addEventListener('click',()=>{if(qrLink)void copyLink(qrLink,qrStatus);});
+qrSave.addEventListener('click',async()=>{if(qrSave.disabled)return;try{saveBlob(await canvasBlob(qrCanvas),'chieu-chi-qr.png');qrStatus.textContent='Đã tạo ảnh QR.';}catch{qrStatus.textContent='Không thể lưu ảnh QR.';}});
+document.querySelector('#replay').addEventListener('click',()=>{
+ if(!reading.open)return;
+ replayPending=true;closeReading();
 });
 refresh();
 // UI activation does not depend on external assets or WebGL.
@@ -1035,6 +1211,7 @@ function render(now){
   previous=0;
   // No guessed timeout: focus only after the last unrolling frame has rendered.
   if(progress===1&&opened)openingFinished();
+  if(progress===0&&!opened)rollBackFinished();
  }
 }
 function requestRender(){dirty=true;if(!raf)raf=requestAnimationFrame(render);}
@@ -1055,7 +1232,7 @@ shape(progress);resize();toggle.disabled=false;hint.disabled=false;portraitActio
 renderer.domElement.addEventListener('webglcontextlost',event=>{
  event.preventDefault();
  stage.hidden=true;scrollScreenBounds=()=>null;redraw=()=>{};
- setOpen=value=>{if(value)openingFinished();};
+ setOpen=value=>{if(value)openingFinished();else rollBackFinished();};
  status.textContent='Đồ họa 3D bị gián đoạn; vẫn có thể chạm hình để đọc chiếu.';
  if(opened)openingFinished();
 });
@@ -1070,7 +1247,7 @@ renderer.domElement.addEventListener('webglcontextlost',event=>{
  staticPhoto.src=new URL('./royal-portrait.webp?v=1',document.baseURI).href;
  document.querySelector('#royal-hand').hidden=true;
  toggle.disabled=false;hint.disabled=false;portraitAction.disabled=false;hint.textContent='Mở chiếu';
- scrollScreenBounds=()=>null;setOpen=value=>{if(value)openingFinished();};
+ scrollScreenBounds=()=>null;setOpen=value=>{if(value)openingFinished();else rollBackFinished();};
  redraw=()=>{};
  status.textContent='Chế độ 3D chưa khả dụng; vẫn có thể chạm hình để đọc chiếu.';
 }
