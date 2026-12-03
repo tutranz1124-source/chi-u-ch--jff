@@ -325,7 +325,7 @@ Khâm thử!</textarea>
 </section>
 </main>
 <dialog id="qr-dialog" aria-labelledby="qr-title"><div class="qr-head"><h2 id="qr-title">Quét mã nhận chiếu</h2><button type="button" class="quiet" id="qr-close" aria-label="Đóng mã QR">×</button></div><p>Người nhận quét mã bằng camera để mở chiếu chỉ.</p><canvas id="qr-canvas" role="img" aria-label="Mã QR liên kết chiếu chỉ" hidden></canvas><p id="qr-status" role="status" aria-live="polite"></p><button class="primary" id="qr-save" type="button" disabled>Lưu ảnh QR</button><button class="secondary" id="qr-copy" type="button">Sao chép link</button></dialog>
-<footer>JUST4FUN · CHIẾU CHỈ 3D · v0.12.1</footer>
+<footer>JUST4FUN · CHIẾU CHỈ 3D · v0.12.2</footer>
 </div>
 <canvas id="cursor-smoke" aria-hidden="true" hidden></canvas>
 <script type="module">
@@ -868,7 +868,7 @@ function installCursorSmoke(){
   g.addColorStop(1,'rgba(158,113,62,0)');
   sc.fillStyle=g;sc.fillRect(x-r,y-r,r*2,r*2);
  }
- const particles=[],limit=56;
+ const particles=[],limit=73;
  let frame=0,lastTime=0,lastX=null,lastY=null,lastSpawn=0,width=0,height=0,dpr=1;
  function enabled(){return mouse.matches&&!motion.matches&&!document.hidden&&!reading.open&&!qrDialog.open;}
  function reset(){
@@ -895,7 +895,7 @@ function installCursorSmoke(){
    p.x+=p.vx*dt;p.y+=p.vy*dt;p.angle+=p.spin*dt;
    const size=p.size*(.75+1.9*t);
    c.save();c.translate(p.x,p.y);c.rotate(p.angle);
-   c.globalAlpha=p.opacity*(1-t)*(1-t);
+   c.globalAlpha=Math.min(1,p.opacity*(1-t)*(1-t));
    c.drawImage(sprite,-size/2,-size/2,size,size);c.restore();
   }
   if(particles.length)frame=requestAnimationFrame(draw);else reset();
@@ -904,10 +904,10 @@ function installCursorSmoke(){
   if(event.pointerType!=='mouse'||!enabled())return;
   const x=event.clientX,y=event.clientY,now=performance.now();
   if(lastX!==null&&Math.hypot(x-lastX,y-lastY)<5&&now-lastSpawn<45)return;
-  if(now-lastSpawn<22)return;
+  if(now-lastSpawn<17)return;
   fit();lastX=x;lastY=y;lastSpawn=now;
   if(particles.length>=limit)particles.shift();
-  particles.push({x,y,age:0,life:.65+Math.random()*.35,size:24+Math.random()*16,opacity:.65+Math.random()*.25,vx:(Math.random()-.5)*18,vy:-14-Math.random()*18,angle:Math.random()*Math.PI*2,spin:(Math.random()-.5)*.9});
+  particles.push({x,y,age:0,life:.65+Math.random()*.35,size:27+Math.random()*18,opacity:.845+Math.random()*.325,vx:(Math.random()-.5)*18,vy:-14-Math.random()*18,angle:Math.random()*Math.PI*2,spin:(Math.random()-.5)*.9});
   canvas.hidden=false;
   if(!frame)frame=requestAnimationFrame(draw);
  }
