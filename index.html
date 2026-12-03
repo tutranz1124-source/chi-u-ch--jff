@@ -255,6 +255,9 @@ footer{text-align:center;color:#a9937a;font-size:11px;border-top:1px solid var(-
 .stage.photo-mode #royal-photo{object-fit:contain}
 .draft-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:10px;border-top:1px solid var(--line);color:var(--muted);font-size:11px;line-height:1.5}
 .draft-row button{flex:none}
+/* Decorative mouse trail; never participates in hit testing. */
+#cursor-smoke{position:fixed;inset:0;width:100%;height:100%;z-index:50;pointer-events:none!important;user-select:none;contain:strict}
+@media(prefers-reduced-motion:reduce),(hover:none){#cursor-smoke{display:none!important}}
 </style>
 </head>
 <body>
@@ -322,8 +325,9 @@ Khâm thử!</textarea>
 </section>
 </main>
 <dialog id="qr-dialog" aria-labelledby="qr-title"><div class="qr-head"><h2 id="qr-title">Quét mã nhận chiếu</h2><button type="button" class="quiet" id="qr-close" aria-label="Đóng mã QR">×</button></div><p>Người nhận quét mã bằng camera để mở chiếu chỉ.</p><canvas id="qr-canvas" role="img" aria-label="Mã QR liên kết chiếu chỉ" hidden></canvas><p id="qr-status" role="status" aria-live="polite"></p><button class="primary" id="qr-save" type="button" disabled>Lưu ảnh QR</button><button class="secondary" id="qr-copy" type="button">Sao chép link</button></dialog>
-<footer>JUST4FUN · CHIẾU CHỈ 3D · v0.12.0</footer>
+<footer>JUST4FUN · CHIẾU CHỈ 3D · v0.12.1</footer>
 </div>
+<canvas id="cursor-smoke" aria-hidden="true" hidden></canvas>
 <script type="module">
 const message=document.querySelector('#message'),count=document.querySelector('#count'),toggle=document.querySelector('#toggle'),status=document.querySelector('#status'),hint=document.querySelector('#hint'),fallback=document.querySelector('#fallback');
 const stage=document.querySelector('#scene');
@@ -845,6 +849,75 @@ document.querySelector('#replay').addEventListener('click',()=>{
  if(!reading.open)return;
  replayPending=true;closeReading();
 });
+// Smoke uses a cached soft sprite, bounded particle pool and a frame loop only
+// while particles remain. The native pointer and all click targets are preserved.
+function installCursorSmoke(){
+ const canvas=document.querySelector('#cursor-smoke');
+ const motion=matchMedia('(prefers-reduced-motion: reduce)');
+ const mouse=matchMedia('(hover: hover) and (pointer: fine)');
+ const c=canvas.getContext('2d');
+ if(!c)return;
+ const sprite=document.createElement('canvas');sprite.width=sprite.height=96;
+ const sc=sprite.getContext('2d');if(!sc)return;
+ // Layered, asymmetric soft wisps rather than hard circular sparkles.
+ for(const [x,y,r,a] of [[43,51,40,.35],[59,39,29,.32],[35,31,24,.24],[63,63,24,.18]]){
+  const g=sc.createRadialGradient(x,y,0,x,y,r);
+  g.addColorStop(0,'rgba(255,226,161,'+a+')');
+  g.addColorStop(.35,'rgba(206,160,86,'+(a*.72)+')');
+  g.addColorStop(.75,'rgba(158,113,62,'+(a*.22)+')');
+  g.addColorStop(1,'rgba(158,113,62,0)');
+  sc.fillStyle=g;sc.fillRect(x-r,y-r,r*2,r*2);
+ }
+ const particles=[],limit=56;
+ let frame=0,lastTime=0,lastX=null,lastY=null,lastSpawn=0,width=0,height=0,dpr=1;
+ function enabled(){return mouse.matches&&!motion.matches&&!document.hidden&&!reading.open&&!qrDialog.open;}
+ function reset(){
+  if(frame)cancelAnimationFrame(frame);
+  frame=0;lastTime=0;lastX=lastY=null;lastSpawn=0;particles.length=0;
+  c.clearRect(0,0,width,height);canvas.hidden=true;
+ }
+ function fit(){
+  const w=innerWidth,h=innerHeight,ratio=Math.min(devicePixelRatio||1,1.5);
+  if(w===width&&h===height&&ratio===dpr)return;
+  width=w;height=h;dpr=ratio;
+  canvas.width=Math.max(1,Math.round(w*dpr));canvas.height=Math.max(1,Math.round(h*dpr));
+  c.setTransform(dpr,0,0,dpr,0,0);
+ }
+ function draw(now){
+  frame=0;
+  if(!enabled()){reset();return;}
+  const dt=lastTime?Math.min((now-lastTime)/1000,.05):1/60;
+  lastTime=now;c.clearRect(0,0,width,height);
+  for(let i=particles.length-1;i>=0;i--){
+   const p=particles[i];p.age+=dt;
+   if(p.age>=p.life){particles.splice(i,1);continue;}
+   const t=p.age/p.life;
+   p.x+=p.vx*dt;p.y+=p.vy*dt;p.angle+=p.spin*dt;
+   const size=p.size*(.75+1.9*t);
+   c.save();c.translate(p.x,p.y);c.rotate(p.angle);
+   c.globalAlpha=p.opacity*(1-t)*(1-t);
+   c.drawImage(sprite,-size/2,-size/2,size,size);c.restore();
+  }
+  if(particles.length)frame=requestAnimationFrame(draw);else reset();
+ }
+ function move(event){
+  if(event.pointerType!=='mouse'||!enabled())return;
+  const x=event.clientX,y=event.clientY,now=performance.now();
+  if(lastX!==null&&Math.hypot(x-lastX,y-lastY)<5&&now-lastSpawn<45)return;
+  if(now-lastSpawn<22)return;
+  fit();lastX=x;lastY=y;lastSpawn=now;
+  if(particles.length>=limit)particles.shift();
+  particles.push({x,y,age:0,life:.65+Math.random()*.35,size:24+Math.random()*16,opacity:.65+Math.random()*.25,vx:(Math.random()-.5)*18,vy:-14-Math.random()*18,angle:Math.random()*Math.PI*2,spin:(Math.random()-.5)*.9});
+  canvas.hidden=false;
+  if(!frame)frame=requestAnimationFrame(draw);
+ }
+ window.addEventListener('pointermove',move,{passive:true});
+ window.addEventListener('blur',reset);
+ window.addEventListener('resize',reset,{passive:true});
+ document.addEventListener('visibilitychange',reset);
+ motion.addEventListener?.('change',reset);mouse.addEventListener?.('change',reset);
+}
+try{installCursorSmoke();}catch(error){console.debug('Cursor smoke unavailable',error);}
 refresh();
 // UI activation does not depend on external assets or WebGL.
 portraitAction.disabled=false;hint.disabled=false;toggle.disabled=false;
