@@ -1,0 +1,25 @@
+name: Browser regression
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'vendor/**', 'tests/**', '.github/workflows/browser-regression.yml']
+  pull_request:
+    paths: ['index.html', 'vendor/**', 'tests/**', '.github/workflows/browser-regression.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: browser-regression-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1 three@0.160.1 jsqr@1.4.0
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/browser-smoke.mjs
