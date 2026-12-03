@@ -179,6 +179,28 @@ footer{text-align:center;color:#a9937a;font-size:11px;border-top:1px solid var(-
 /* Keep visual layers passive and make the stage-level native button the hit target. */
 #portrait-view,#portrait-view *,#fallback{pointer-events:none!important}
 #portrait-action{touch-action:pan-y;user-select:none}
+
+/* Imperial detailing is restricted to the frame, never the readable content. */
+.reading-paper{position:relative;isolation:isolate}
+.reading-title-line{display:flex;align-items:center;justify-content:center;gap:clamp(5px,1.6vw,20px)}
+.reading-title-line h2{flex:none}
+.reading-ornament{width:clamp(24px,8vw,105px);height:auto;flex:none;color:#986422;opacity:.82;filter:drop-shadow(0 1px 0 #fff1c4)}
+.reading-ornament:last-child{transform:scaleX(-1)}
+.reading-paper::before,.reading-paper::after{content:"";position:absolute;inset:6px auto 6px 2px;width:3px;pointer-events:none;background:linear-gradient(180deg,transparent 0%,#fff3bd00 32%,#fff6d2 49%,#fff3bd00 65%,transparent 100%);background-size:100% 250%;opacity:0;z-index:2}
+.reading-paper::after{left:auto;right:2px}
+#reading.is-revealing .reading-paper::before,#reading.is-revealing .reading-paper::after{animation:imperial-glint 1.25s .35s ease-out both}
+@keyframes imperial-glint{0%{background-position:0 100%;opacity:0}20%{opacity:.95}75%{opacity:.8}100%{background-position:0 0;opacity:0}}
+.reading-seal{width:46px;height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;background:linear-gradient(140deg,#b44736,#852b20);font:700 15px/.95 serif;letter-spacing:0;box-shadow:0 0 0 1px #80351d,0 3px 9px #82511b50,inset 0 0 0 1px #e5b579}
+#reading.is-revealing .reading-seal{animation:imperial-seal .48s .57s cubic-bezier(.2,.85,.35,1) both}
+@keyframes imperial-seal{0%{opacity:0;transform:translateY(-12px) scale(1.8) rotate(-12deg)}58%{opacity:1;transform:scale(.9) rotate(-5deg)}100%{opacity:1;transform:scale(1) rotate(-6deg)}}
+#reading.is-revealing .reading-body{animation:imperial-ink .38s .18s ease-out both}
+@keyframes imperial-ink{from{opacity:.5}to{opacity:1}}
+@media(max-width:540px){.reading-title-line{gap:4px}.reading-ornament{width:clamp(16px,5vw,32px)}.reading-seal{width:39px;height:39px;font-size:13px}}
+@media(max-width:350px){.reading-ornament{display:none}}
+@media(max-height:450px){.reading-seal{display:none}.reading-ornament{width:30px}}
+@media(prefers-reduced-motion:reduce){
+ #reading.is-revealing .reading-paper::before,#reading.is-revealing .reading-paper::after,#reading.is-revealing .reading-seal,#reading.is-revealing .reading-body{animation:none!important}
+}
 </style>
 </head>
 <body>
@@ -202,9 +224,9 @@ footer{text-align:center;color:#a9937a;font-size:11px;border-top:1px solid var(-
 <p class="experience-caption" id="experience-caption">Chạm vào bất kỳ vị trí nào trên hình để khai chiếu. Chiếu sẽ tự phóng lớn để đọc.</p>
 <dialog id="reading" aria-labelledby="read-title">
  <div class="reading-paper">
-  <div class="reading-head"><div class="reading-kicker">Phụng chỉ</div><h2 id="read-title">CHIẾU CHỈ</h2><button type="button" class="reading-close" id="reading-close" aria-label="Thu chiếu và đóng" autofocus>×</button></div>
+  <div class="reading-head"><div class="reading-kicker">Phụng chỉ</div><div class="reading-title-line"><svg class="reading-ornament" viewBox="0 0 116 58" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 35 C18 35 16 12 35 12 C48 12 51 24 43 29 C35 35 28 25 35 21 M43 29 C61 42 80 29 81 15 L87 5 L90 16 L100 13 L96 23 C109 26 110 36 101 39 L88 39 Q82 48 70 47 Q55 46 48 38 M70 47 Q80 54 86 47 M57 40 L51 49 M95 30 L99 30 M8 49 Q16 42 23 49 Q32 55 39 49"/><path d="M4 56H112" opacity=".45"/></svg><h2 id="read-title">CHIẾU CHỈ</h2><svg class="reading-ornament" viewBox="0 0 116 58" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 35 C18 35 16 12 35 12 C48 12 51 24 43 29 C35 35 28 25 35 21 M43 29 C61 42 80 29 81 15 L87 5 L90 16 L100 13 L96 23 C109 26 110 36 101 39 L88 39 Q82 48 70 47 Q55 46 48 38 M70 47 Q80 54 86 47 M57 40 L51 49 M95 30 L99 30 M8 49 Q16 42 23 49 Q32 55 39 49"/><path d="M4 56H112" opacity=".45"/></svg></div><button type="button" class="reading-close" id="reading-close" aria-label="Thu chiếu và đóng" autofocus>×</button></div>
   <div class="reading-body" id="reading-body"><p id="reading-text"></p></div>
-  <div class="reading-foot"><span class="reading-seal" aria-hidden="true">旨</span><form method="dialog"><button class="primary" type="submit">Thu chiếu</button></form></div>
+  <div class="reading-foot"><span class="reading-seal" aria-hidden="true"><span>御</span><span>旨</span></span><form method="dialog"><button class="primary" type="submit">Thu chiếu</button></form></div>
  </div>
 </dialog>
 </section>
@@ -242,7 +264,7 @@ Khâm thử!</textarea>
 <p id="status" role="status" aria-live="polite"></p>
 </section>
 </main>
-<footer>JUST4FUN · CHIẾU CHỈ 3D · v0.8.3</footer>
+<footer>JUST4FUN · CHIẾU CHỈ 3D · v0.9.0</footer>
 </div>
 <script type="module">
 const message=document.querySelector('#message'),count=document.querySelector('#count'),toggle=document.querySelector('#toggle'),status=document.querySelector('#status'),hint=document.querySelector('#hint'),fallback=document.querySelector('#fallback');
@@ -422,20 +444,23 @@ function showFocusedScroll(){
  // Capture the actual on-screen position before entering the browser top layer.
  const origin=scrollScreenBounds();
  readingText.textContent=content();
+ reading.classList.remove('is-revealing');
  reading.showModal();
  document.body.classList.add('reading-open');
  readingBody.scrollTop=0;
  fitReadingText();
+ // Force a fresh one-shot CSS reveal after every opening.
+ reading.classList.add('is-revealing');
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&typeof reading.animate==='function'){
   const dest=reading.getBoundingClientRect();
   const valid=origin&&origin.width>0&&origin.height>0&&dest.width>0&&dest.height>0;
   const dx=valid?origin.x-dest.x+(origin.width-dest.width)/2:0;
   const dy=valid?origin.y-dest.y+(origin.height-dest.height)/2:0;
-  const sx=valid?Math.max(.08,Math.min(1,origin.width/dest.width)):.8;
-  const sy=valid?Math.max(.08,Math.min(1,origin.height/dest.height)):.8;
+  // Uniform scaling avoids stretching the parchment or distorting Vietnamese glyphs.
+  const scale=valid?Math.max(.08,Math.min(1,origin.width/dest.width,origin.height/dest.height)):.8;
   focusAnimation=reading.animate([
-   {transform:'translate('+dx+'px,'+dy+'px) scale('+sx+','+sy+')',opacity:.35},
-   {transform:'translate(0,0) scale(1,1)',opacity:1}
+   {transform:'translate('+dx+'px,'+dy+'px) scale('+scale+')',opacity:.55},
+   {transform:'translate(0,0) scale(1)',opacity:1}
   ],{duration:480,easing:'cubic-bezier(.2,.75,.22,1)'});
  }
 }
@@ -445,25 +470,32 @@ function openingFinished(){
  if(focusPending)showFocusedScroll();
 }
 readButton.addEventListener('click',showFocusedScroll);
-document.querySelector('#reading-close').addEventListener('click',()=>reading.close());
-reading.addEventListener('click',event=>{
- // Only clicks on the backdrop (outside the paper rectangle) dismiss the reading view.
- if(event.target!==reading)return;
- const r=reading.getBoundingClientRect();
- if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)reading.close();
-});
-reading.addEventListener('close',()=>{
- if(reading.open)return;
+function finishReadingClose(){
+ // Native dialog close events are queued; clean up immediately for rapid replays.
+ if(reading.open||!document.body.classList.contains('reading-open'))return;
  document.body.classList.remove('reading-open');
+ reading.classList.remove('is-revealing');
  if(readingFitFrame){cancelAnimationFrame(readingFitFrame);readingFitFrame=0;}
  if(focusAnimation){focusAnimation.cancel();focusAnimation=null;}
  focusPending=false;
- // Return to the original ceremony and roll the paper back into the ruler's hand.
  if(opened)flip();
  const returnTarget=focusReturn&&!focusReturn.disabled&&focusReturn.getClientRects().length?focusReturn:hint;
  focusReturn=null;
  returnTarget.focus({preventScroll:true});
+}
+function closeReading(){
+ if(reading.open)reading.close();
+ finishReadingClose();
+}
+document.querySelector('#reading-close').addEventListener('click',closeReading);
+reading.querySelector('form').addEventListener('submit',event=>{event.preventDefault();closeReading();});
+reading.addEventListener('cancel',event=>{event.preventDefault();closeReading();});
+reading.addEventListener('click',event=>{
+ if(event.target!==reading)return;
+ const r=reading.getBoundingClientRect();
+ if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)closeReading();
 });
+reading.addEventListener('close',finishReadingClose);
 function refresh(){count.textContent=message.value.length+' / '+MAX;
  document.querySelector('#share').disabled=!message.value.trim();
  document.querySelector('#input-help').textContent=message.value.trim()?'Tự động căn chữ':'Nhập nội dung để gửi chiếu';
@@ -489,7 +521,7 @@ function flip(){
  stageFrame.classList.toggle('is-open',opened);ceremony.textContent=opened?'Đã khai chiếu':'Chưa mở';
  if(opened){void playCeremony();sparkleBurst();}else{
   stopRecordedGong();stopSparkles();
-  if(reading.open)reading.close();
+  if(reading.open)closeReading();
  }
  setOpen(opened);
 }
@@ -756,6 +788,16 @@ for(const y of [112,1328]){
 }
 for(const [x,y] of [[94,89],[1106,89],[94,1351],[1106,1351]]){
  b.save();b.translate(x,y);b.strokeStyle='#a56d37';b.lineWidth=4;b.beginPath();b.moveTo(0,-19);b.lineTo(19,0);b.lineTo(0,19);b.lineTo(-19,0);b.closePath();b.stroke();b.restore();
+}
+// Matching ornamental dragon-cloud linework, embossed into the top corners.
+if(typeof Path2D==='function'){
+ const motif=new Path2D("M5 35 C18 35 16 12 35 12 C48 12 51 24 43 29 C35 35 28 25 35 21 M43 29 C61 42 80 29 81 15 L87 5 L90 16 L100 13 L96 23 C109 26 110 36 101 39 L88 39 Q82 48 70 47 Q55 46 48 38 M70 47 Q80 54 86 47 M57 40 L51 49 M95 30 L99 30 M8 49 Q16 42 23 49 Q32 55 39 49");
+ for(const sign of [-1,1]){
+  b.save();b.translate(sign===1?1020:180,155);b.scale(sign===1?-1.55:1.55,1.55);
+  b.lineJoin='round';b.lineCap='round';b.lineWidth=2.2;
+  b.strokeStyle='#fff3c9';b.translate(0,1);b.stroke(motif);
+  b.translate(0,-1);b.strokeStyle='#9f682b';b.stroke(motif);b.restore();
+ }
 }
 // Fine silk-paper relief, independent of the printed lettering.
 const relief=document.createElement('canvas');relief.width=512;relief.height=512;
