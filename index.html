@@ -258,6 +258,9 @@ footer{text-align:center;color:#a9937a;font-size:11px;border-top:1px solid var(-
 /* Decorative mouse trail; never participates in hit testing. */
 #cursor-smoke{position:fixed;inset:0;width:100%;height:100%;z-index:50;pointer-events:none!important;user-select:none;contain:strict}
 @media(prefers-reduced-motion:reduce),(hover:none){#cursor-smoke{display:none!important}}
+
+/* A one-shot, inline royal reprimand; no modal, no new control. */
+#experience-caption.is-idle-ticket{color:#f2ce91;font-weight:600}
 </style>
 </head>
 <body>
@@ -325,7 +328,7 @@ Khâm thử!</textarea>
 </section>
 </main>
 <dialog id="qr-dialog" aria-labelledby="qr-title"><div class="qr-head"><h2 id="qr-title">Quét mã nhận chiếu</h2><button type="button" class="quiet" id="qr-close" aria-label="Đóng mã QR">×</button></div><p>Người nhận quét mã bằng camera để mở chiếu chỉ.</p><canvas id="qr-canvas" role="img" aria-label="Mã QR liên kết chiếu chỉ" hidden></canvas><p id="qr-status" role="status" aria-live="polite"></p><button class="primary" id="qr-save" type="button" disabled>Lưu ảnh QR</button><button class="secondary" id="qr-copy" type="button">Sao chép link</button></dialog>
-<footer>JUST4FUN · CHIẾU CHỈ 3D · v0.12.2</footer>
+<footer>JUST4FUN · CHIẾU CHỈ 3D · v0.12.3</footer>
 </div>
 <canvas id="cursor-smoke" aria-hidden="true" hidden></canvas>
 <script type="module">
@@ -463,10 +466,12 @@ recipientName.value=initial.to;senderName.value=initial.from;
 if(initial.to||initial.from)document.querySelector('#personalize').open=true;
 for(const input of themeInputs)input.checked=input.value===selectedTheme;
 let receiver=incomingLink,draftWritable=!incomingLink,draftTimer=0;
+let syncIdleTicket=()=>{};
 function viewMode(value){
  receiver=value;document.body.classList.toggle('receiver',value);
  mode.textContent=value?'Tạo chiếu của bạn':'Xem như người nhận';
  document.querySelector('#experience-title').textContent=value?'Bệ hạ ban chiếu':'Xem trước chiếu chỉ';
+ syncIdleTicket();
 }
 document.querySelector('#edit-jump').addEventListener('click',()=>{document.querySelector('#composer').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});});
 viewMode(receiver);
@@ -695,6 +700,7 @@ function flip(){
   if(reading.open)closeReading();
  }
  setOpen(opened);
+ syncIdleTicket();
 }
 toggle.addEventListener('click',()=>{
  if(!message.value.trim()){message.focus();return;}
@@ -918,6 +924,51 @@ function installCursorSmoke(){
  motion.addEventListener?.('change',reset);mouse.addEventListener?.('change',reset);
 }
 try{installCursorSmoke();}catch(error){console.debug('Cursor smoke unavailable',error);}
+// The king issues a single fictional ticket after 30 seconds of inactivity.
+// Count only visible, closed-scroll time and never interrupt reading.
+function createIdleTicket({eligible,show,hide,now,schedule,cancel}){
+ const delay=30000,duration=9000;
+ let issued=false,timer=null,expiry=null,deadline=0,visible=false;
+ function clear(){
+  if(timer!==null){cancel(timer);timer=null;}
+  if(expiry!==null){cancel(expiry);expiry=null;}
+  if(visible){visible=false;hide();}
+ }
+ function check(){
+  timer=null;
+  if(issued||!eligible())return;
+  const remaining=deadline-now();
+  if(remaining>0){timer=schedule(check,remaining);return;}
+  issued=true;visible=true;show();
+  expiry=schedule(()=>{expiry=null;visible=false;hide();},duration);
+ }
+ function activity(){
+  if(!eligible()){clear();return;}
+  if(issued)return;
+  deadline=now()+delay;
+  if(timer===null)timer=schedule(check,delay);
+ }
+ return {activity,clear};
+}
+function installIdleTicket(){
+ const caption=document.querySelector('#experience-caption'),original=caption.textContent;
+ caption.setAttribute('aria-live','polite');
+ const ticket=createIdleTicket({
+  eligible:()=>!receiver&&!opened&&!reading.open&&!qrDialog.open&&!document.hidden,
+  show:()=>{caption.textContent='Vua đã ban cho bạn 1 ticket vì đã rảnh mà không làm đơn.';caption.classList.add('is-idle-ticket');},
+  hide:()=>{caption.textContent=original;caption.classList.remove('is-idle-ticket');},
+  now:()=>performance.now(),schedule:(fn,ms)=>setTimeout(fn,ms),cancel:id=>clearTimeout(id)
+ });
+ syncIdleTicket=ticket.activity;
+ for(const event of ['pointerdown','pointermove','keydown','input','scroll'])window.addEventListener(event,ticket.activity,{passive:true,capture:true});
+ document.addEventListener('visibilitychange',ticket.activity);
+ window.addEventListener('pagehide',ticket.clear);
+ window.addEventListener('pageshow',ticket.activity);
+ qrDialog.addEventListener('close',ticket.activity);
+ qrDialog.addEventListener('cancel',ticket.clear);
+ ticket.activity();
+}
+installIdleTicket();
 refresh();
 // UI activation does not depend on external assets or WebGL.
 portraitAction.disabled=false;hint.disabled=false;toggle.disabled=false;
