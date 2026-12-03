@@ -71,8 +71,10 @@ try{
  const pixels=await page.locator('#qr-canvas').evaluate(c=>({w:c.width,h:c.height,p:Array.from(c.getContext('2d').getImageData(0,0,c.width,c.height).data)}));
  const decoded=jsQR(new Uint8ClampedArray(pixels.p),pixels.w,pixels.h);
  assert.ok(decoded?.data.startsWith(base+'#'),'QR decodes to link');
+ await page.waitForFunction(()=>JSON.parse(localStorage.getItem('imperial-scroll-draft-v1')||'{}').text===document.querySelector('#message').value);
  const saved=await page.evaluate(()=>localStorage.getItem('imperial-scroll-draft-v1'));
  await page.goto(decoded.data);
+ await page.reload();
  await page.locator('#portrait-action').click();
  await assertReader(page);
  assert.match(await page.locator('#reading-text').innerText(),/Chúc khanh/);
