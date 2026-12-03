@@ -201,6 +201,36 @@ footer{text-align:center;color:#a9937a;font-size:11px;border-top:1px solid var(-
 @media(prefers-reduced-motion:reduce){
  #reading.is-revealing .reading-paper::before,#reading.is-revealing .reading-paper::after,#reading.is-revealing .reading-seal,#reading.is-revealing .reading-body{animation:none!important}
 }
+
+/* Theme picker and optional personalization stay compact on narrow screens. */
+.theme-field{border:0;padding:0;margin:0 0 18px;min-width:0}
+.theme-field legend{font-size:13px;font-weight:600;color:#f3e4ce;margin-bottom:10px}
+.theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.theme-tile{position:relative;display:flex;align-items:center;gap:9px;min-width:0;min-height:50px;padding:7px 9px;border:1px solid #b69a6d50;border-radius:8px;background:#181411;cursor:pointer}
+.theme-tile input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.theme-tile:has(input:checked){border-color:#e9c58a;box-shadow:inset 0 0 0 1px #e9c58a80;background:#4e3827}
+.theme-tile:has(input:focus-visible){outline:2px solid var(--gold);outline-offset:2px}
+.theme-swatch{width:31px;height:34px;flex:none;display:grid;place-items:center;background:var(--swatch);color:var(--swatch-ink);border:3px double var(--swatch-border);border-radius:4px;font:600 17px serif}
+.theme-label{font-size:11px;line-height:1.3;overflow-wrap:anywhere}
+.personalize{border:1px solid var(--line);border-radius:9px;margin-bottom:18px}
+.personalize summary{cursor:pointer;font-size:13px;font-weight:600;padding:13px;min-height:44px;color:#f1dfc8}
+.personalize summary span{float:right;color:var(--muted);font-size:11px;font-weight:400}
+.personal-fields{display:grid;gap:8px;padding:0 13px 13px}
+.personal-fields input{width:100%;min-width:0;padding:10px;border:1px solid #b69a6d66;border-radius:8px;background:#171411;color:var(--ink);font:inherit;font-size:14px}
+.personal-fields input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.personal-fields small{font-size:11px;color:var(--muted);line-height:1.6}
+#reading{background:var(--decree-edge,#d3a15a);color:var(--decree-ink,#321e13);color-scheme:var(--decree-scheme,light)}
+#reading .reading-paper{background:repeating-linear-gradient(0deg,#87551b08 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,#fff7dc12 0 1px,transparent 1px 5px),radial-gradient(ellipse at 48% 42%,var(--decree-light,#fff5d8) 0%,var(--decree-paper,#fae8ba) 58%,var(--decree-edge,#d3a15a) 100%);border-image:repeating-linear-gradient(138deg,var(--decree-foil-dark,#794317) 0%,var(--decree-foil,#e2b85f) 13%,var(--decree-foil-light,#fff0b7) 23%,var(--decree-foil-end,#a16823) 39%,var(--decree-foil,#e2b85f) 49%) 12;box-shadow:inset 0 0 0 2px var(--decree-line,#98652b),inset 0 0 0 5px var(--decree-foil,#e2b85f)}
+#reading h2{color:var(--decree-accent,#80501c);background:none;text-shadow:none}
+#reading p{color:var(--decree-ink,#321e13);text-shadow:none}
+#reading .reading-kicker,#reading .reading-ornament{color:var(--decree-accent,#80501c)}
+#reading .reading-ornament{filter:none}
+#reading .reading-head,#reading .reading-foot{border-color:var(--decree-line,#98652b)}
+#reading .reading-seal{background:var(--decree-seal,#96372b)}
+#reading .primary,#reading .reading-close{color:var(--decree-button-ink,#fff0d4);background:var(--decree-button,#8b3327);border-color:var(--decree-button,#8b3327)}
+#reading .primary:hover,#reading .reading-close:hover{filter:brightness(1.12)}
+#reading button:focus-visible{outline-color:var(--decree-accent,#80501c)}
+@media(max-width:480px){.personal-fields input{font-size:16px}.theme-tile{padding:7px;gap:6px}.theme-label{font-size:10px}}
 </style>
 </head>
 <body>
@@ -254,17 +284,19 @@ footer{text-align:center;color:#a9937a;font-size:11px;border-top:1px solid var(-
 <option value="Phụng thiên thừa vận, nay chúc khanh công việc thuận lợi, tâm an, thân khỏe, điều mong ước sớm thành hiện thực.">Chúc vạn sự như ý</option>
 </optgroup>
 </select></div>
+<fieldset class="theme-field"><legend>Phong cách chiếu chỉ</legend><div class="theme-grid" id="theme-grid"><label class="theme-tile"><input type="radio" name="decree-theme" value="gold" checked><span class="theme-swatch" style="--swatch:#fae8ba;--swatch-border:#e2b85f;--swatch-ink:#321e13"><span>旨</span></span><span class="theme-label">Imperial Gold</span></label><label class="theme-tile"><input type="radio" name="decree-theme" value="black"><span class="theme-swatch" style="--swatch:#25212b;--swatch-border:#ba8b40;--swatch-ink:#fff0cc"><span>旨</span></span><span class="theme-label">Black Emperor</span></label><label class="theme-tile"><input type="radio" name="decree-theme" value="romance"><span class="theme-swatch" style="--swatch:#f7d8d5;--swatch-border:#c48869;--swatch-ink:#50252c"><span>旨</span></span><span class="theme-label">Royal Romance</span></label><label class="theme-tile"><input type="radio" name="decree-theme" value="jade"><span class="theme-swatch" style="--swatch:#dcebd9;--swatch-border:#94ad72;--swatch-ink:#173e35"><span>旨</span></span><span class="theme-label">Jade Dynasty</span></label></div></fieldset>
 <div class="field"><div class="field-head"><label for="message">Nội dung chiếu</label><button class="text-action" id="clear-message" type="button">Xóa nội dung</button></div>
 <textarea id="message" maxlength="280" aria-describedby="input-help count" spellcheck="true" placeholder="Phụng thiên thừa vận…">Phụng thiên thừa vận, hoàng đế chiếu rằng:
 Hôm nay khanh được miễn mọi muộn phiền, chỉ cần ăn ngon, ngủ đủ và vui vẻ.
 Khâm thử!</textarea>
 <div class="counter"><span id="input-help">Tự động căn chữ</span><span id="count">0 / 280</span></div></div>
+<details class="personalize" id="personalize"><summary>Cá nhân hóa <span>Tùy chọn</span></summary><div class="personal-fields"><label for="recipient-name">Người nhận</label><input id="recipient-name" maxlength="48" placeholder="Ví dụ: Ái khanh" autocomplete="off"><label for="sender-name">Người ban chiếu</label><input id="sender-name" maxlength="48" placeholder="Ví dụ: Trẫm" autocomplete="off"><small>Thông tin này sẽ nằm trong chiếu và liên kết chia sẻ.</small></div></details>
 <div class="panel-actions"><button class="primary" id="share" type="button">Sao chép link gửi chiếu</button>
 <button class="secondary" id="toggle" type="button" aria-pressed="false" disabled>Xem trước chiếu</button></div>
 <p id="status" role="status" aria-live="polite"></p>
 </section>
 </main>
-<footer>JUST4FUN · CHIẾU CHỈ 3D · v0.9.0</footer>
+<footer>JUST4FUN · CHIẾU CHỈ 3D · v0.10.0</footer>
 </div>
 <script type="module">
 const message=document.querySelector('#message'),count=document.querySelector('#count'),toggle=document.querySelector('#toggle'),status=document.querySelector('#status'),hint=document.querySelector('#hint'),fallback=document.querySelector('#fallback');
@@ -347,9 +379,31 @@ async function gong(){
 const MAX=280,defaultText=message.value;
 const preset=document.querySelector('#preset'),mode=document.querySelector('#mode');
 preset.value=defaultText;
-const params=new URLSearchParams(location.hash.slice(1));
-if(params.has('text')) message.value=params.get('text').slice(0,MAX);
-let receiver=params.has('text');
+const THEMES=Object.freeze({"gold":{"name":"Imperial Gold","paper":["#e6bd72","#fff5d8","#fae8ba","#d3a15a"],"ink":"#321e13","accent":"#80501c","line":"#98652b","foil":["#794317","#e2b85f","#fff0b7","#a16823"],"seal":"#96372b","button":"#8b3327","buttonInk":"#fff0d4","dark":false},"black":{"name":"Black Emperor","paper":["#151218","#302a35","#25212b","#100e14"],"ink":"#fff0cc","accent":"#f1d28b","line":"#ca9d56","foil":["#75501f","#ba8b40","#ffe5a3","#92672a"],"seal":"#a53e33","button":"#e4c17b","buttonInk":"#241911","dark":true},"romance":{"name":"Royal Romance","paper":["#c98987","#fff1e8","#f7d8d5","#cf9994"],"ink":"#50252c","accent":"#8c3e49","line":"#a55e5b","foil":["#803b43","#c48869","#ffe1ad","#a35b55"],"seal":"#a83743","button":"#8d3547","buttonInk":"#fff3eb","dark":false},"jade":{"name":"Jade Dynasty","paper":["#91b5a2","#f2fae9","#dcebd9","#82ab95"],"ink":"#173e35","accent":"#275a49","line":"#507a5d","foil":["#41654c","#94ad72","#f5e6a9","#557c61"],"seal":"#8e3e32","button":"#285f50","buttonInk":"#fff4d8","dark":false}});
+const themeGrid=document.querySelector('#theme-grid'),recipientName=document.querySelector('#recipient-name'),senderName=document.querySelector('#sender-name');
+const themeInputs=Array.from(themeGrid.querySelectorAll('input[name="decree-theme"]'));
+function safeTheme(value){return Object.hasOwn(THEMES,value)?value:'gold';}
+function cleanName(value){return String(value??'').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().slice(0,48);}
+function decodeDecree(params){
+ return {text:params.has('text')?(params.get('text')??'').slice(0,MAX):null,theme:safeTheme(params.get('theme')),to:cleanName(params.get('to')),from:cleanName(params.get('from'))};
+}
+function encodeDecree(text,theme,to,from){
+ const payload=new URLSearchParams({text:text.slice(0,MAX)});
+ if(safeTheme(theme)!=='gold')payload.set('theme',safeTheme(theme));
+ if(cleanName(to))payload.set('to',cleanName(to));
+ if(cleanName(from))payload.set('from',cleanName(from));
+ return payload.toString();
+}
+function composeDecree(text,to,from){
+ return [cleanName(to)?'Ban chiếu cho '+cleanName(to):'',text,cleanName(from)?'Ngự ban · '+cleanName(from):''].filter(Boolean).join('\n\n');
+}
+const params=new URLSearchParams(location.hash.slice(1)),initial=decodeDecree(params);
+if(initial.text!==null)message.value=initial.text;
+let selectedTheme=initial.theme;
+recipientName.value=initial.to;senderName.value=initial.from;
+if(initial.to||initial.from)document.querySelector('#personalize').open=true;
+for(const input of themeInputs)input.checked=input.value===selectedTheme;
+let receiver=initial.text!==null;
 function viewMode(value){
  receiver=value;document.body.classList.toggle('receiver',value);
  mode.textContent=value?'Tạo chiếu của bạn':'Xem như người nhận';
@@ -372,6 +426,17 @@ stageFrame.addEventListener('click',event=>{
  activatePortrait();
 });
 const content=()=>message.value.trim()||'Chưa có nội dung';
+const decreeText=()=>composeDecree(content(),recipientName.value,senderName.value);
+function applyReaderTheme(){
+ const t=THEMES[selectedTheme];
+ const vars={edge:t.paper[3],light:t.paper[1],paper:t.paper[2],ink:t.ink,accent:t.accent,line:t.line,'foil-dark':t.foil[0],foil:t.foil[1],'foil-light':t.foil[2],'foil-end':t.foil[3],seal:t.seal,button:t.button,'button-ink':t.buttonInk,scheme:t.dark?'dark':'light'};
+ for(const [key,value] of Object.entries(vars))reading.style.setProperty('--decree-'+key,value);
+}
+themeGrid.addEventListener('change',event=>{
+ if(event.target.name!=='decree-theme')return;
+ selectedTheme=safeTheme(event.target.value);refresh();
+});
+for(const field of [recipientName,senderName])field.addEventListener('input',refresh);
 const sparkleLayer=document.querySelector('#sparkles');
 function stopSparkles(){sparkleLayer.replaceChildren();}
 function sparkleBurst(){
@@ -443,7 +508,8 @@ function showFocusedScroll(){
  focusPending=false;
  // Capture the actual on-screen position before entering the browser top layer.
  const origin=scrollScreenBounds();
- readingText.textContent=content();
+ applyReaderTheme();
+ readingText.textContent=decreeText();
  reading.classList.remove('is-revealing');
  reading.showModal();
  document.body.classList.add('reading-open');
@@ -499,6 +565,8 @@ reading.addEventListener('close',finishReadingClose);
 function refresh(){count.textContent=message.value.length+' / '+MAX;
  document.querySelector('#share').disabled=!message.value.trim();
  document.querySelector('#input-help').textContent=message.value.trim()?'Tự động căn chữ':'Nhập nội dung để gửi chiếu';
+ applyReaderTheme();
+ if(reading.open){readingText.textContent=decreeText();scheduleReadingFit();}
  redraw();
 }
 function matchPreset(){preset.value=Array.from(preset.options).some(o=>o.value===message.value)?message.value:'';}
@@ -538,7 +606,7 @@ mode.addEventListener('click',()=>{
 });
 document.querySelector('#share').addEventListener('click',async()=>{
  if(!message.value.trim())return;
- const url=new URL(location.href);url.hash=new URLSearchParams({text:content()}).toString();
+ const url=new URL(location.href);url.hash=encodeDecree(content(),selectedTheme,recipientName.value,senderName.value);
  try{await navigator.clipboard.writeText(url.href);status.textContent='Đã sao chép. Gửi link cho người nhận để họ tự khai chiếu.';}
  catch{window.prompt('Sao chép đường dẫn chiếu chỉ:',url.href);}
 });
@@ -761,33 +829,38 @@ const texture=new THREE.CanvasTexture(paperCanvas);texture.colorSpace=THREE.SRGB
 // Draw stable parchment fibers once; text is painted separately on top.
 const base=document.createElement('canvas');base.width=1200;base.height=1440;
 const b=base.getContext('2d');
-const gradient=b.createLinearGradient(0,0,1200,1440);
-gradient.addColorStop(0,'#e6bd72');gradient.addColorStop(.28,'#fae9b8');gradient.addColorStop(.68,'#f2dba1');gradient.addColorStop(1,'#d3a15a');b.fillStyle=gradient;b.fillRect(0,0,1200,1440);
 let seed=473;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+let paintedTheme=null;
+function paintBase(){
+ if(paintedTheme===selectedTheme)return;
+ const t=THEMES[selectedTheme];seed=473;
+ const gradient=b.createLinearGradient(0,0,1200,1440);
+ [0,.28,.68,1].forEach((stop,i)=>gradient.addColorStop(stop,t.paper[i]));
+ b.fillStyle=gradient;b.fillRect(0,0,1200,1440);
 for(let i=0;i<32000;i++){b.fillStyle=rand()>.5?'rgba(88,53,17,.045)':'rgba(255,249,211,.10)';b.fillRect(rand()*1200,rand()*1440,1+rand()*5,1+rand()*2);}
 for(let x=0;x<1200;x+=8){b.strokeStyle='rgba(112,72,29,.035)';b.beginPath();b.moveTo(x,0);b.lineTo(x+8,1440);b.stroke();}
 // Woven brocade bands, repeating cloud motifs and a softly shaded paper edge.
 for(const x of [0,1142]){
  const foil=b.createLinearGradient(x,0,x+58,0);
- for(const [stop,color] of [[0,'#794317'],[.12,'#b47b30'],[.28,'#f6d88d'],[.42,'#a16823'],[.62,'#ffe6a3'],[.83,'#c28b39'],[1,'#86511e']])foil.addColorStop(stop,color);
+ for(const [stop,color] of [[0,t.foil[0]],[.12,t.foil[1]],[.28,t.foil[2]],[.42,t.foil[3]],[.62,t.foil[2]],[.83,t.foil[1]],[1,t.foil[0]]])foil.addColorStop(stop,color);
  b.fillStyle=foil;b.fillRect(x,0,58,1440);
  for(let y=0;y<1440;y+=3){b.fillStyle=y%9===0?'#fff4c32b':'#6d3f141a';b.fillRect(x,y,58,1);}
- b.strokeStyle='#87521f';b.lineWidth=2;b.strokeRect(x+8,0,42,1440);
+ b.strokeStyle=t.foil[0];b.lineWidth=2;b.strokeRect(x+8,0,42,1440);
  for(let y=0;y<1440;y+=48){
   b.beginPath();b.moveTo(x+29,y+4);b.lineTo(x+45,y+24);b.lineTo(x+29,y+44);b.lineTo(x+13,y+24);b.closePath();b.stroke();
   b.beginPath();b.arc(x+29,y+24,6,0,Math.PI*2);b.stroke();
  }
 }
-b.strokeStyle='#925b32';b.lineWidth=4;b.strokeRect(72,48,1056,1344);b.lineWidth=2;b.strokeRect(86,62,1028,1316);
+b.strokeStyle=t.line;b.lineWidth=4;b.strokeRect(72,48,1056,1344);b.lineWidth=2;b.strokeRect(86,62,1028,1316);
 const edge=b.createLinearGradient(58,0,1142,0);edge.addColorStop(0,'#73431844');edge.addColorStop(.08,'#73431800');edge.addColorStop(.92,'#73431800');edge.addColorStop(1,'#73431844');b.fillStyle=edge;b.fillRect(58,0,1084,1440);
 for(const y of [112,1328]){
- b.strokeStyle='#a47036';b.lineWidth=3;
+ b.strokeStyle=t.line;b.lineWidth=3;
  for(let x=185;x<1030;x+=83){
   b.beginPath();b.moveTo(x-32,y+8);b.bezierCurveTo(x-40,y-25,x-10,y-35,x,y-11);b.bezierCurveTo(x+22,y-38,x+46,y-8,x+32,y+8);b.stroke();
  }
 }
 for(const [x,y] of [[94,89],[1106,89],[94,1351],[1106,1351]]){
- b.save();b.translate(x,y);b.strokeStyle='#a56d37';b.lineWidth=4;b.beginPath();b.moveTo(0,-19);b.lineTo(19,0);b.lineTo(0,19);b.lineTo(-19,0);b.closePath();b.stroke();b.restore();
+ b.save();b.translate(x,y);b.strokeStyle=t.line;b.lineWidth=4;b.beginPath();b.moveTo(0,-19);b.lineTo(19,0);b.lineTo(0,19);b.lineTo(-19,0);b.closePath();b.stroke();b.restore();
 }
 // Matching ornamental dragon-cloud linework, embossed into the top corners.
 if(typeof Path2D==='function'){
@@ -795,10 +868,17 @@ if(typeof Path2D==='function'){
  for(const sign of [-1,1]){
   b.save();b.translate(sign===1?1020:180,155);b.scale(sign===1?-1.55:1.55,1.55);
   b.lineJoin='round';b.lineCap='round';b.lineWidth=2.2;
-  b.strokeStyle='#fff3c9';b.translate(0,1);b.stroke(motif);
-  b.translate(0,-1);b.strokeStyle='#9f682b';b.stroke(motif);b.restore();
+  b.strokeStyle=t.foil[2];b.translate(0,1);b.stroke(motif);
+  b.translate(0,-1);b.strokeStyle=t.line;b.stroke(motif);b.restore();
  }
 }
+ paintedTheme=selectedTheme;
+ // Update the roller paper as well; the bump detail remains the same.
+ rc.fillStyle=t.paper[3];rc.fillRect(0,0,256,256);
+ for(let i=0;i<256;i++){rc.fillStyle=i%19===0?'rgba(0,0,0,.16)':'rgba(255,240,186,.045)';rc.fillRect(i,0,1,256);}
+ rollTexture.needsUpdate=true;
+}
+paintBase();
 // Fine silk-paper relief, independent of the printed lettering.
 const relief=document.createElement('canvas');relief.width=512;relief.height=512;
 const bc=relief.getContext('2d'),pixels=bc.createImageData(512,512);
@@ -827,13 +907,14 @@ function wrap(value,maxWidth){
  return lines;
 }
 function paint(){
+ paintBase();const t=THEMES[selectedTheme];
  ctx.drawImage(base,0,0);
  ctx.textAlign='center';ctx.textBaseline='middle';
  const titleGold=ctx.createLinearGradient(0,150,0,250);
- titleGold.addColorStop(0,'#694010');titleGold.addColorStop(.4,'#b17b2b');titleGold.addColorStop(.55,'#704111');titleGold.addColorStop(1,'#8a521b');
+ titleGold.addColorStop(0,t.accent);titleGold.addColorStop(.4,t.accent);titleGold.addColorStop(.55,t.accent);titleGold.addColorStop(1,t.accent);
  ctx.fillStyle=titleGold;ctx.font='700 79px '+SERIF;ctx.fillText('CHIẾU CHỈ',600,205);
- ctx.strokeStyle='#a26b37';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(230,272);ctx.lineTo(970,272);ctx.stroke();
- const text=content();
+ ctx.strokeStyle=t.line;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(230,272);ctx.lineTo(970,272);ctx.stroke();
+ const text=decreeText();
  const chosen=largestFittingFont(22,220,n=>{
   ctx.font='600 '+n+'px '+SERIF;
   const trial=wrap(text,990);
@@ -845,9 +926,9 @@ function paint(){
  // Explicit blank lines can exceed the page even at the smallest size.
  const step=Math.min(size*1.4,860/Math.max(lines.length,1));
  if(step<size){size=Math.max(2,step*.8);ctx.font='600 '+size+'px '+SERIF;}
- ctx.fillStyle='#2e1a10';let y=730-(lines.length-1)*step/2;
+ ctx.fillStyle=t.ink;let y=730-(lines.length-1)*step/2;
  for(const line of lines){ctx.fillText(line,600,y,990);y+=step;}
- ctx.save();ctx.translate(600,1270);ctx.rotate(-.075);ctx.fillStyle='#9d3028';ctx.fillRect(-62,-62,124,124);ctx.strokeStyle='#ecc88e';ctx.lineWidth=5;ctx.strokeRect(-51,-51,102,102);ctx.fillStyle='#f2d19a';ctx.font='bold 61px serif';ctx.fillText('旨',0,4);ctx.restore();
+ ctx.save();ctx.translate(600,1270);ctx.rotate(-.075);ctx.fillStyle=t.seal;ctx.fillRect(-62,-62,124,124);ctx.strokeStyle='#ecc88e';ctx.lineWidth=5;ctx.strokeRect(-51,-51,102,102);ctx.fillStyle='#f2d19a';ctx.font='bold 61px serif';ctx.fillText('旨',0,4);ctx.restore();
  texture.needsUpdate=true;
 }
 redraw=paint;paint();
